@@ -91,7 +91,7 @@ dialog{max-height:94vh}.stop header .tag{flex:none}.mtop .link{margin-left:auto}
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.1';
+const VERSI='0.1.1';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -121,7 +121,11 @@ const LOGO='<img src="logo.png" alt="Sabich House" width="84" height="84" style=
 function layarMasuk(ket){$('#root').innerHTML=`<div class="masuk"><div class="card">${LOGO}<h1>Sabich House</h1><p class="sub">Masuk dengan akun Google yang sudah didaftarkan.</p>
  <button class="btn p" id="g">Masuk dengan Google</button>
  <details><summary>Masuk dengan link email</summary><form id="fl"><input type="email" id="em" placeholder="Email kamu" required autocomplete="email"><button class="btn">Kirim link</button></form></details>
- <div class="err" id="me">${esc(ket||'')}</div></div><p class="note">Versi ${VERSI}</p></div>`;}
+ <div class="err" id="me">${esc(ket||'')}</div></div><p class="note">Versi ${VERSI}</p></div>`;cekGoogle();}
+// Tombol Google hanya tampil kalau login Google sudah dinyalakan di server
+let googleNyala=null;
+async function cekGoogle(){try{if(googleNyala===null&&!window.__FAKE__){const r=await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}});googleNyala=!!((await r.json()).external||{}).google}}catch(e){}
+ const g=$('#g');if(!g||googleNyala!==false)return;g.remove();const d=$('.masuk details');d.open=true;d.querySelector('summary').remove();$('.masuk .sub').textContent='Masuk dengan email yang sudah didaftarkan. Link masuk akan dikirim ke email itu.';}
 function layarTolak(email){$('#root').innerHTML=`<div class="masuk"><div class="card">${LOGO}<h1>Belum terdaftar</h1><p>Email <b>${esc(email)}</b> belum didaftarkan untuk aplikasi ini. Hubungi pengelola sistem.</p><button class="btn" id="keluar">Keluar</button></div></div>`;}
 const kembali=()=>location.origin+location.pathname;
 let mulaiJalan=false;
