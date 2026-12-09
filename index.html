@@ -109,14 +109,20 @@ td[data-l=""]{white-space:nowrap;text-align:right}th{padding-block:12px}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12.5px;line-height:1.35;white-space:nowrap;display:none;z-index:3;transform:translate(-50%,-100%)}
 .bar i u{background:var(--seri)}.lr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.lr:first-of-type{border:0}
 .lr.j{font-weight:700;border-top:2px solid var(--ink)}.lr span:last-child{white-space:nowrap}.mt{margin-top:14px}
+.struk{background:#fff;color:#000;width:48mm;max-width:100%;padding:10px 8px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:6px}
+.struk .t{text-align:center}.struk .b{font-weight:700}.struk .r{display:flex;justify-content:space-between;gap:8px}.struk hr{border:0;border-top:1px dashed #000;margin:4px 0}
+#cetak{display:none}.langkah{margin:0;padding-left:20px;display:grid;gap:6px}
+@page{size:58mm auto;margin:0}
+@media print{#root,#toast,dialog{display:none!important}body{background:#fff}#cetak{display:block}#cetak .struk{border:0;border-radius:0;padding:0 0 8mm;margin:0 auto}}
 </style></head><body>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <div id="root"></div>
 <dialog id="dlg"><form id="frm"></form></dialog>
 <div id="toast" role="status"></div>
+<div id="cetak"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.2';
+const VERSI='0.2.1';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -171,7 +177,7 @@ const MENU=()=>[['laporan','Laporan',kantor()],['buku','Pembukuan',kantor()],['m
 const TABS={laporan:()=>[['ringkas','Ringkasan',true],['lproduk','Per produk',true],['lpelanggan','Per pelanggan',true]],
  buku:()=>[['kas','Uang masuk & keluar',true],['laba','Laba rugi',true],['piutang','Piutang',true]],
  master:()=>[['produk','Produk',true],['pelanggan','Pelanggan',punya('manajemen','operasional','pengirim','pengelola')],['diskon','Diskon',kantor()]],
- lain:()=>[['aturan','Aturan',true],['staf','Staf',kantor()],['riwayat','Riwayat',kantor()],['info','Info pembaruan',true]]};
+ lain:()=>[['aturan','Aturan',true],['staf','Staf',kantor()],['riwayat','Riwayat',kantor()],['cetak','Tes cetak',kantor()],['info','Info pembaruan',true]]};
 const TAB=()=>(TABS[menu]?TABS[menu]():[]).filter(t=>t[2]);
 const JUDUL={laporan:['Laporan','Penjualan per hari, per produk, dan per pelanggan'],buku:['Pembukuan','Uang masuk, uang keluar, laba rugi, dan piutang'],master:['Master Data','Produk, pelanggan, dan diskon yang dipakai semua bagian'],lain:['Lainnya','Aturan kerja, staf, riwayat perubahan, dan info pembaruan']};
 function kerangka(){$('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand"><img class="mk" src="logo.png" alt="" width="44" height="44"><span><b>Sabich</b><small>HOUSE</small></span></div>
@@ -262,8 +268,18 @@ laba(){const T=CONTOH.reduce((a,x)=>a+x.nilai,0),B=[['Diskon pelanggan',.02],['R
  return banner(B_BUKU)+`<div class="card" style="max-width:560px"><h2>Laba rugi 30 hari terakhir</h2><div class="lr mt"><span>Penjualan</span><span>${rp(T)}</span></div>${B.map(([n,s])=>`<div class="lr"><span>${n}</span><span>- ${rp(T*s)}</span></div>`).join('')}<div class="lr j"><span>Laba</span><span>${rp(T*(1-biaya))}</span></div></div>`},
 piutang(){const d0=new Date();d0.setHours(0,0,0,0);const U=[['Pelanggan contoh B',1450000,-3],['Pelanggan contoh D',980000,4],['Pelanggan contoh E',2250000,9]];
  return banner(B_BUKU)+`<div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Tagihan</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${U.map(([n,v,s])=>`<tr><td><b>${n}</b></td><td class="n">${rp(v)}</td><td>${tgl(new Date(+d0+s*864e5))}</td><td><span class="tag ${s<0?'r':''}">${s<0?'Lewat '+(-s)+' hari':'Belum jatuh tempo'}</span></td></tr>`).join('')}</tbody></table></div>`},
-info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.2</b><div class="sub">9 Desember 2026</div>Menu disusun ulang menjadi Laporan, Pembukuan, Master Data, Persetujuan, dan Lainnya. Aturan, Staf, dan Riwayat pindah ke menu Lainnya. Tampilan tab dan tabel dirapikan. Laporan dan Pembukuan masih berupa kerangka dengan data contoh.</div></div>
+info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.2.1</b><div class="sub">9 Desember 2026</div>Halaman Tes cetak di menu Lainnya, untuk mencoba printer struk 58 mm dari tablet sebelum kasir dibangun.</div></div>
+ <div class="todo"><span class="dot"></span><div><b>Versi 0.2</b><div class="sub">9 Desember 2026</div>Menu disusun ulang menjadi Laporan, Pembukuan, Master Data, Persetujuan, dan Lainnya. Aturan, Staf, dan Riwayat pindah ke menu Lainnya. Tampilan tab dan tabel dirapikan. Laporan dan Pembukuan masih berupa kerangka dengan data contoh.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.1</b><div class="sub">7 Desember 2026</div>Aplikasi pertama yang tersambung ke database: produk, pelanggan, diskon, aturan, staf, riwayat perubahan, dan Persetujuan.</div></div></div>`}});
+// ---------- tes cetak struk 58 mm (uji printer sebelum kasir dibangun) ----------
+const BRS=[['Roti contoh A',2,30000],['Roti contoh B',1,45000]];
+function strukContoh(){const tot=BRS.reduce((a,x)=>a+x[1]*x[2],0),n=v=>v.toLocaleString('id-ID');
+ return `<div class="struk"><div class="t b">SABICH HOUSE</div><div class="t">STRUK CONTOH</div><div class="t">${waktu(new Date())}</div><hr>${BRS.map(([a,q,h])=>`<div>${a}</div><div class="r"><span>${q} pack x ${n(h)}</span><span>${n(q*h)}</span></div>`).join('')}<hr><div class="r b"><span>TOTAL</span><span>Rp${n(tot)}</span></div><div class="r"><span>Bayar</span><span>Tunai</span></div><hr><div class="t">Bukan transaksi asli</div></div>`}
+function strukMentah(){const E='\x1b',L=32,pad=(a,b)=>a+' '.repeat(Math.max(1,L-a.length-b.length))+b,n=v=>v.toLocaleString('id-ID'),tot=BRS.reduce((a,x)=>a+x[1]*x[2],0),g='-'.repeat(L)+'\n';
+ return E+'@'+E+'a\x01'+E+'E\x01SABICH HOUSE\n'+E+'E\x00STRUK CONTOH\n'+waktu(new Date())+'\n'+E+'a\x00'+g+BRS.map(([a,q,h])=>a+'\n'+pad(q+' pack x '+n(h),n(q*h))+'\n').join('')+g+E+'E\x01'+pad('TOTAL','Rp'+n(tot))+'\n'+E+'E\x00'+pad('Bayar','Tunai')+'\n'+g+E+'a\x01Bukan transaksi asli\n\n\n\n'}
+V.cetak=()=>`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start"><div class="card"><h2>Cara mencoba di tablet</h2><ol class="langkah mt"><li>Pasang aplikasi <b>RawBT</b> dari Play Store di tablet.</li><li>Nyalakan printer struk, lalu sambungkan ke tablet lewat Bluetooth.</li><li>Buka RawBT, pilih printer itu, atur lebar kertas 58 mm.</li><li>Tekan <b>Cara 1</b> di bawah. Di layar cetak, pilih RawBT sebagai printer.</li><li>Kalau Cara 1 gagal atau hasilnya jelek, coba <b>Cara 2</b>.</li></ol>
+ <div class="bar2 mt"><button class="btn p" id="c1">Cara 1: Cetak</button><button class="btn" id="c2">Cara 2: Cetak langsung</button></div><p class="sub">Catat cara mana yang berhasil dan apakah tulisannya terbaca, lalu kabari pengelola sistem.</p></div>
+ <div class="card"><h2>Struk yang akan keluar</h2><div class="mt">${strukContoh()}</div></div></div>`;
 function gambar(){if(!me)return;let h='';
  if(TABS[menu]){const T=TAB();if(!T.some(t=>t[0]===tab))tab=T[0][0];TABKU[menu]=tab;const perlu={produk:D.produk,pelanggan:D.pelanggan,diskon:D.diskon,aturan:D.aturan!==undefined,staf:D.staf,riwayat:D.log},siap=!(tab in perlu)||perlu[tab];
   h=kepala(...JUDUL[menu])+`<div class="tabs">${T.map(t=>`<button data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div>`+(siap?V[tab]():'<p class="sub">Memuat…</p>');}
@@ -317,6 +333,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='keluar'||t.id==='keluar2')return aksi(t,async()=>{await db.auth.signOut();me=null;layarMasuk()});
  if(d.menu){menu=d.menu;cari='';saring='semua';if(TABS[menu])tab=TABKU[menu]||TAB()[0][0];nav();gambar();muat()}
  if(d.periode){periode=+d.periode;gambar()}
+ if(t.id==='c1'){$('#cetak').innerHTML=strukContoh();window.print()}
+ if(t.id==='c2'){try{location.href='rawbt:base64,'+btoa(strukMentah())}catch(e){toast('Cara 2 tidak bisa dijalankan di perangkat ini.',true)}}
  if(d.tab){tab=d.tab;cari='';saring='semua';gambar();muat()}
  if(d.saring){saring=d.saring;gambar()}
  if(d.baru)form(d.baru);if(d.edit)form(tab,d.edit);if('tutup' in d)$('#dlg').close();
