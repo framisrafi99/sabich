@@ -122,7 +122,7 @@ td[data-l=""]{white-space:nowrap;text-align:right}th{padding-block:12px}
 <div id="cetak"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.2.1';
+const VERSI='0.2.2';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -142,7 +142,7 @@ const KENDALA={baru_wajib_lengkap:'Pelanggan baru wajib punya alamat dan nomor H
  segar_tanpa_stok:'Roti segar tidak punya stok minimum.',aktif_harus_berharga:'Produk aktif harus punya harga.',produk_nama_unik:'Sudah ada produk dengan nama itu.',pelanggan_nama_unik:'Sudah ada pelanggan dengan nama itu (atau sangat mirip).',
  staf_email_key:'Email itu sudah terdaftar.',bentuk_diskon:'Isi persen (semua produk) atau harga khusus (satu produk), salah satu.',masa_wajar:'Tanggal berakhir tidak boleh sebelum tanggal mulai.',persen_wajar:'Persen maksimal 100.',titik_lengkap:'Titik lokasi tidak lengkap.'};
 const pesan=e=>{const m=(e&&e.message)||String(e);for(const k in KENDALA)if(m.includes(k))return KENDALA[k];
- if(e&&e.code==='42501')return 'Bagianmu tidak punya izin untuk tindakan ini.';if(/provider is not enabled/i.test(m))return 'Login Google belum dinyalakan. Pakai link email dulu, atau hubungi pengelola sistem.';if(/Failed to fetch|NetworkError/i.test(m))return 'Tidak tersambung ke internet. Coba lagi.';return m};
+ if(e&&e.code==='42501')return 'Bagianmu tidak punya izin untuk tindakan ini.';if(/provider is not enabled/i.test(m))return 'Login Google belum dinyalakan. Pakai link email dulu, atau hubungi pengelola sistem.';if(m==='LAMBAT'||/Failed to fetch|NetworkError/i.test(m))return 'Server belum bisa dihubungi. Data aman. Periksa internet, lalu coba lagi beberapa menit lagi.';return m};
 const q=async p=>{const{data,error}=await p;if(error)throw error;return data};
 // Satu tindakan sekali jalan: klik berulang diabaikan sampai selesai
 async function aksi(tombol,fn){if(sibuk)return;sibuk=true;if(tombol)tombol.disabled=true;try{await fn()}catch(e){toast(pesan(e),true);const f=$('#fe');if(f)f.textContent=pesan(e)}finally{sibuk=false;if(tombol&&tombol.isConnected)tombol.disabled=false}}
@@ -160,9 +160,11 @@ async function cekGoogle(){try{if(googleNyala===null&&!window.__FAKE__){const r=
 function layarTolak(email){$('#root').innerHTML=`<div class="masuk"><div class="card">${LOGO}<h1>Belum terdaftar</h1><p>Email <b>${esc(email)}</b> belum didaftarkan untuk aplikasi ini. Hubungi pengelola sistem.</p><button class="btn" id="keluar">Keluar</button></div></div>`;}
 const kembali=()=>location.origin+location.pathname;
 let mulaiJalan=false;
+const batas=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('LAMBAT')),ms))]);
 async function mulai(){if(mulaiJalan)return;mulaiJalan=true;try{
- const{data:{session}}=await db.auth.getSession();if(!session){me=null;return layarMasuk()}
- const bagian=await q(db.rpc('masuk'));const email=session.user.email;
+ if(!$('#root').innerHTML)$('#root').innerHTML='<div class="masuk"><p class="sub">Membuka aplikasi…</p></div>';
+ const{data:{session}}=await batas(db.auth.getSession(),12000);if(!session){me=null;return layarMasuk()}
+ const bagian=await batas(q(db.rpc('masuk')),12000);const email=session.user.email;
  if(!bagian||!bagian.length){me=null;return layarTolak(email)}
  const s=await q(db.from('staf').select('nama').eq('user_id',session.user.id).maybeSingle());
  me={uid:session.user.id,email,bagian,nama:(s&&s.nama)||email};D={};
@@ -268,7 +270,8 @@ laba(){const T=CONTOH.reduce((a,x)=>a+x.nilai,0),B=[['Diskon pelanggan',.02],['R
  return banner(B_BUKU)+`<div class="card" style="max-width:560px"><h2>Laba rugi 30 hari terakhir</h2><div class="lr mt"><span>Penjualan</span><span>${rp(T)}</span></div>${B.map(([n,s])=>`<div class="lr"><span>${n}</span><span>- ${rp(T*s)}</span></div>`).join('')}<div class="lr j"><span>Laba</span><span>${rp(T*(1-biaya))}</span></div></div>`},
 piutang(){const d0=new Date();d0.setHours(0,0,0,0);const U=[['Pelanggan contoh B',1450000,-3],['Pelanggan contoh D',980000,4],['Pelanggan contoh E',2250000,9]];
  return banner(B_BUKU)+`<div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Tagihan</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${U.map(([n,v,s])=>`<tr><td><b>${n}</b></td><td class="n">${rp(v)}</td><td>${tgl(new Date(+d0+s*864e5))}</td><td><span class="tag ${s<0?'r':''}">${s<0?'Lewat '+(-s)+' hari':'Belum jatuh tempo'}</span></td></tr>`).join('')}</tbody></table></div>`},
-info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.2.1</b><div class="sub">9 Desember 2026</div>Halaman Tes cetak di menu Lainnya, untuk mencoba printer struk 58 mm dari tablet sebelum kasir dibangun.</div></div>
+info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.2.2</b><div class="sub">15 Desember 2026</div>Kalau server sedang tidak bisa dihubungi, aplikasi sekarang menampilkan pesan yang jelas, tidak lagi layar kosong.</div></div>
+ <div class="todo"><span class="dot"></span><div><b>Versi 0.2.1</b><div class="sub">9 Desember 2026</div>Halaman Tes cetak di menu Lainnya, untuk mencoba printer struk 58 mm dari tablet sebelum kasir dibangun.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.2</b><div class="sub">9 Desember 2026</div>Menu disusun ulang menjadi Laporan, Pembukuan, Master Data, Persetujuan, dan Lainnya. Aturan, Staf, dan Riwayat pindah ke menu Lainnya. Tampilan tab dan tabel dirapikan. Laporan dan Pembukuan masih berupa kerangka dengan data contoh.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.1</b><div class="sub">7 Desember 2026</div>Aplikasi pertama yang tersambung ke database: produk, pelanggan, diskon, aturan, staf, riwayat perubahan, dan Persetujuan.</div></div></div>`}});
 // ---------- tes cetak struk 58 mm (uji printer sebelum kasir dibangun) ----------
