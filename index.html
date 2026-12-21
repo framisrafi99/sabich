@@ -168,6 +168,9 @@ dialog{border-radius:14px}#toast{border-radius:999px;padding:10px 18px}
 .tugas{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 8px;border:0;border-top:1px solid var(--line);width:100%;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;border-radius:0}.tugas:first-child{border-top:0}.tugas:hover{background:color-mix(in srgb,var(--accbg) 55%,transparent)}
 .tugas .tk{width:10px;height:10px;border-radius:50%;background:var(--line)}.tugas.perlu .tk{background:var(--amba)}.tugas .tn{font:700 20px/1 var(--judul);letter-spacing:-.02em;white-space:nowrap}.tugas:not(.perlu) .tn{color:var(--mute)}
 @media(max-width:999px){.nav button{font-size:10px;padding:8px 0}}
+.kpi .dl{font-size:12.5px;margin-top:5px;line-height:1.35}.kpi .dl .up,.kpi .dl .down,td .up,td .down{font-weight:700}.kpi .dl .up,td .up{color:var(--ok)}.kpi .dl .down,td .down{color:var(--bad)}
+.seg{display:flex;gap:2px;height:14px;margin:12px 0 4px}.seg i,.seg u{border-radius:4px;min-width:3px}.seg i{background:var(--seri)}.seg u{background:color-mix(in srgb,var(--seri) 32%,var(--card))}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--seri)}.sw.b{background:color-mix(in srgb,var(--seri) 32%,var(--card))}
 </style></head><body>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <div id="root"></div>
@@ -176,7 +179,7 @@ dialog{border-radius:14px}#toast{border-radius:999px;padding:10px 18px}
 <div id="cetak"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.8';
+const VERSI='0.9';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -275,7 +278,7 @@ async function muat(){try{
   if(tab==='stok')D.stok=await q(db.from('stok_beku').select('*'))}
  if(menu==='buku'&&tab==='piutang'){D.pelanggan=D.pelanggan||await q(db.from('pelanggan').select('*').order('nama'));D.piu=await q(db.from('pesanan').select('id,pelanggan_id,tgl_kirim,total,dibayar,jatuh_tempo').eq('jenis','kiriman').eq('status','terkirim').order('tgl_kirim',{ascending:false}).limit(2000))}
  if(menu==='laporan'){D.produk=D.produk||await q(db.from('produk').select('*').order('nama'));D.pelanggan=D.pelanggan||await q(db.from('pelanggan').select('*').order('nama'));
-  D.lap=await q(db.from('pesanan').select('id,tgl_kirim,total,pelanggan_id,pesanan_baris(produk_id,qty,harga_pack,qty_terima)').eq('status','terkirim').gte('tgl_kirim',geser(-29)))}
+  D.lap=await q(db.from('pesanan').select('id,tgl_kirim,total,dibayar,jenis,pelanggan_id,pesanan_baris(produk_id,qty,harga_pack,qty_terima)').eq('status','terkirim').gte('tgl_kirim',geser(-59)))}
  if(tab==='setuju'&&menu==='master'){D.usulan=await q(db.from('usulan').select('*').order('diusulkan_pada',{ascending:false}).limit(80));D.staf=D.staf||await q(db.from('staf').select('*').order('nama'))}
  if(punya('manajemen','operasional','pengelola')){const u=D.usulan||await q(db.from('usulan').select('id,status').eq('status','diusulkan'));D.tunggu=u.filter(x=>x.status==='diusulkan').length;nav()}
  }catch(e){toast(pesan(e),true)}
@@ -323,12 +326,20 @@ const hr=d=>d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'s
 const jt=v=>v>=1e6?(v/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt':v>=1e3?Math.round(v/1e3)+' rb':'0';
 const banner=t=>`<div class="contoh"><b>Data contoh.</b> Angka di halaman ini bukan angka Sabich. ${t}</div>`;
 const pilihPeriode=()=>`<div class="tabs kecil">${[[7,'7 hari'],[30,'30 hari']].map(([n,t])=>`<button data-periode="${n}" aria-selected="${periode===n}">${t}</button>`).join('')}</div>`;
-const rekap=()=>{if(!(D.lap||[]).length){const h=CONTOH.slice(-periode),nilai=h.reduce((a,x)=>a+x.nilai,0),order=h.reduce((a,x)=>a+x.order,0),pack=h.reduce((a,x)=>a+x.pack,0);
-  return{contoh:true,h,nilai,order,pack,P:PORSI_P.map((s,i)=>['Produk contoh '+(i+1),nilai*s,Math.round(pack*s)]),C:PORSI_C.map((s,i)=>['Pelanggan contoh '+'ABCDEFG'[i],nilai*s,Math.round(order*s)])}}
- const hari={},pp={},cc={};for(let i=periode-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);hari[iso(d)]={tgl:d,order:0,pack:0,nilai:0}}
- D.lap.forEach(o=>{const x=hari[o.tgl_kirim];if(!x)return;x.order++;x.nilai+=+o.total;const cn=(C(o.pelanggan_id)||{}).nama||'Pelanggan';cc[cn]=cc[cn]||[cn,0,0];cc[cn][1]+=+o.total;cc[cn][2]++;
-  o.pesanan_baris.forEach(b=>{const n=b.qty_terima??b.qty;x.pack+=n;const pn=(P(b.produk_id)||{}).nama||'Produk';pp[pn]=pp[pn]||[pn,0,0];pp[pn][1]+=n*b.harga_pack;pp[pn][2]+=n})});
- const h=Object.values(hari),sum=k=>h.reduce((a,x)=>a+x[k],0),urut=o=>Object.values(o).sort((a,b)=>b[1]-a[1]);return{contoh:false,h,nilai:sum('nilai'),order:sum('order'),pack:sum('pack'),P:urut(pp),C:urut(cc)}};
+let _cl;const contohLap=()=>_cl||(_cl=(()=>{const L=[],pel='ABCDEFGH'.split('').map(x=>'Pelanggan contoh '+x),pro=[['Produk contoh 1','segar',30000],['Produk contoh 2','beku',60000],['Produk contoh 3','segar',22500],['Produk contoh 4','beku',50000],['Produk contoh 5','beku',40000]];
+ for(let i=59;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);if(d.getDay()===0)continue;const n=5+Math.floor(acak()*6)+(i<30?1:0);for(let k=0;k<n;k++){const ci=Math.floor(acak()*acak()*8),c=i<30&&ci===7?0:ci,r=acak(),
+   baris=[0,1].map(()=>{const p=pro[Math.floor(acak()*5)];return{_nama:p[0],_jenis:p[1],qty:2+Math.floor(acak()*6),harga_pack:p[2]}}).filter((x,j,a)=>a.findIndex(y=>y._nama===x._nama)===j),total=baris.reduce((t,x)=>t+x.qty*x.harga_pack,0);
+   L.push({tgl_kirim:iso(d),total,dibayar:i>6||r<.6?total:r<.8?Math.round(total/2000)*1000:0,jenis:acak()<.12?'langsung':'kiriman',_nama:pel[c],pesanan_baris:baris})}}return L})());
+const rekap=()=>{const asli=(D.lap||[]).length>0,SRC=asli?D.lap:contohLap(),awal=geser(-(periode-1)),lalu=geser(-(2*periode-1)),kini=SRC.filter(o=>o.tgl_kirim>=awal&&o.tgl_kirim<=geser(0)),dulu=SRC.filter(o=>o.tgl_kirim>=lalu&&o.tgl_kirim<awal);
+ const hit=L=>{const r={nilai:0,order:L.length,pack:0,byr:0,kirim:0,kasir:0,segar:0,beku:0,pp:{},cc:{}};L.forEach(o=>{r.nilai+=+o.total;r.byr+=Math.min(+o.dibayar||0,+o.total);if(o.jenis==='langsung')r.kasir+=+o.total;else r.kirim+=+o.total;
+   const cn=o._nama||(C(o.pelanggan_id)||{}).nama||'Pelanggan',c=r.cc[cn]=r.cc[cn]||[cn,0,0,''];c[1]+=+o.total;c[2]++;if(o.tgl_kirim>c[3])c[3]=o.tgl_kirim;
+   o.pesanan_baris.forEach(b=>{const n=b.qty_terima??b.qty,p=P(b.produk_id)||{},pn=b._nama||p.nama||'Produk',v=n*b.harga_pack;r.pack+=n;if((b._jenis||p.jenis)==='segar')r.segar+=v;else r.beku+=v;const x=r.pp[pn]=r.pp[pn]||[pn,0,0];x[1]+=v;x[2]+=n})});return r};
+ const K=hit(kini),Dl=hit(dulu),hari={};for(let i=periode-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);hari[iso(d)]={tgl:d,order:0,pack:0,nilai:0}}
+ kini.forEach(o=>{const x=hari[o.tgl_kirim];if(x){x.order++;x.nilai+=+o.total;x.pack+=o.pesanan_baris.reduce((a,b)=>a+(b.qty_terima??b.qty),0)}});
+ const urut=o=>Object.values(o).sort((a,b)=>b[1]-a[1]);return{contoh:!asli,h:Object.values(hari),...K,lalu:Dl,P:urut(K.pp),C:urut(K.cc),hilang:Object.values(Dl.cc).filter(c=>!K.cc[c[0]]).sort((a,b)=>b[1]-a[1])}};
+const banding=(a,b)=>{if(!b)return '<span class="sub">belum ada pembanding</span>';const p=Math.round((a-b)/b*100);return p===0?'<span class="sub">sama dengan '+periode+' hari sebelumnya</span>':`<span class="${p>0?'up':'down'}">${p>0?'▲ naik':'▼ turun'} ${Math.abs(p)}%</span> <span class="sub">dari ${periode} hari sebelumnya</span>`};
+const bandingKecil=(a,b)=>{if(!b)return '<span class="sub">baru</span>';const p=Math.round((a-b)/b*100);return p===0?'<span class="sub">sama</span>':`<span class="${p>0?'up':'down'}">${p>0?'▲':'▼'} ${Math.abs(p)}%</span>`};
+const duaBagian=(a,la,b,lb)=>{const t=a+b||1,pc=x=>Math.round(x/t*100);return `<div class="seg" role="img" aria-label="${la} ${pc(a)}%, ${lb} ${pc(b)}%"><i style="flex:${a||0.0001}"></i><u style="flex:${b||0.0001}"></u></div><div class="lr"><span><span class="sw"></span>${la}</span><span>${rp(a)} (${pc(a)}%)</span></div><div class="lr"><span><span class="sw b"></span>${lb}</span><span>${rp(b)} (${pc(b)}%)</span></div>`};
 const batang=(L,max)=>L.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><em>${rp(v)}</em><i><u style="width:${v/max*100}%"></u></i></div>`).join('');
 function grafik(h){const max=Math.max(...h.map(x=>x.nilai),1),kasar=max/4,p=10**Math.floor(Math.log10(kasar)),f=kasar/p,lk=(f<=1?1:f<=2?2:f<=5?5:10)*p,atas=Math.ceil(max/lk)*lk,n=Math.round(atas/lk),tiap=h.length>10?5:1;
  return `<div class="gr" role="img" aria-label="Grafik penjualan per hari"><div class="gy">${Array.from({length:n+1},(_,i)=>`<span style="top:${i/n*100}%">${jt(atas-i*lk)}</span>`).join('')}</div>
@@ -354,7 +365,8 @@ laba(){const T=CONTOH.reduce((a,x)=>a+x.nilai,0),B=[['Diskon pelanggan',.02],['R
  return banner(B_BUKU)+`<div class="card" style="max-width:560px"><h2>Laba rugi 30 hari terakhir</h2><div class="lr mt"><span>Penjualan</span><span>${rp(T)}</span></div>${B.map(([n,s])=>`<div class="lr"><span>${n}</span><span>- ${rp(T*s)}</span></div>`).join('')}<div class="lr j"><span>Laba</span><span>${rp(T*(1-biaya))}</span></div></div>`},
 piutang(){const d0=new Date();d0.setHours(0,0,0,0);const U=[['Pelanggan contoh B',1450000,-3],['Pelanggan contoh D',980000,4],['Pelanggan contoh E',2250000,9]];
  return banner(B_BUKU)+`<div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Tagihan</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${U.map(([n,v,s])=>`<tr><td><b>${n}</b></td><td class="n">${rp(v)}</td><td>${tgl(new Date(+d0+s*864e5))}</td><td><span class="tag ${s<0?'r':''}">${s<0?'Lewat '+(-s)+' hari':'Belum jatuh tempo'}</span></td></tr>`).join('')}</tbody></table></div>`},
-info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.8</b><div class="sub">21 Desember 2026</div>Halaman Beranda baru: daftar hal yang perlu perhatian hari ini (kiriman, tunai belum disetor, transfer, kwitansi, tagihan lewat tempo, stok, usulan), ketuk barisnya untuk langsung membukanya.</div></div>
+info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.9</b><div class="sub">21 Desember 2026</div>Laporan penjualan diperkaya: tiap angka dibandingkan dengan periode sebelumnya, ada uang yang sudah dan belum dibayar, asal penjualan (kiriman atau kasir), jenis roti (segar atau beku), dan daftar pelanggan yang belum order lagi.</div></div>
+ <div class="todo"><span class="dot"></span><div><b>Versi 0.8</b><div class="sub">21 Desember 2026</div>Halaman Beranda baru: daftar hal yang perlu perhatian hari ini (kiriman, tunai belum disetor, transfer, kwitansi, tagihan lewat tempo, stok, usulan), ketuk barisnya untuk langsung membukanya.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.7</b><div class="sub">21 Desember 2026</div>Tampilan baru: warna diambil dari isi sabich (ungu terong, kuning amba, putih tepung, hijau peterseli), huruf judul baru, ikon menu baru, dan pita judul berwarna di tiap menu dengan tab yang menyatu ke isinya.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.6</b><div class="sub">21 Desember 2026</div>Tampilan disegarkan: tiap menu punya warna penanda sendiri supaya mudah tahu sedang di mana, latar dan kartu lebih lembut, dan ada tombol Tema untuk memilih terang, gelap, atau otomatis.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.5.1</b><div class="sub">21 Desember 2026</div>Setiap pembayaran tunai mendapat nomor kwitansi. Kwitansi dikirim ke pelanggan lewat WhatsApp dari tab Setoran, hanya oleh operasional, bukan pengirim.</div></div>
@@ -442,6 +454,18 @@ V.beranda=()=>{const b=D.ber;if(!b)return '<p class="sub">Memuat…</p>';const L
  br(b.stok>0,'Stok roti beku perlu diisi',b.stok?'Di bawah minimum atau minus':'Semua stok beku cukup',b.stok,'order|stok');
  if(kantor())br(false,'Penjualan 7 hari terakhir','Dari order yang sudah terkirim',rp(b.jual7),'laporan|ringkas');
  return `<div class="card" style="max-width:760px">${L.sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join('')}</div>`};
+Object.assign(V,{
+ringkas(){const r=rekap(),kosong='<p class="sub">Belum ada penjualan di periode ini.</p>',top=r.h.reduce((a,x)=>x.nilai>a.nilai?x:a,r.h[0]),aktif=r.h.filter(x=>x.nilai>0).length;
+ return (r.contoh?banner(B_LAP):'')+`<div class="sek"><h2>Penjualan ${periode} hari terakhir</h2>${pilihPeriode()}</div>
+ <div class="grid k4">${[['Penjualan',rp(r.nilai),banding(r.nilai,r.lalu.nilai)],['Jumlah order',r.order.toLocaleString('id-ID'),banding(r.order,r.lalu.order)],['Pack terjual',r.pack.toLocaleString('id-ID'),banding(r.pack,r.lalu.pack)],['Rata-rata per order',rp(r.order?r.nilai/r.order:0),banding(r.order?r.nilai/r.order:0,r.lalu.order?r.lalu.nilai/r.lalu.order:0)]].map(([a,b,c])=>`<div class="card kpi"><span>${a}</span><b>${b}</b><div class="dl">${c}</div></div>`).join('')}</div>
+ <div class="card mt"><h2>Penjualan per hari</h2><p class="sub">${r.nilai?`Hari terbaik ${hr(top.tgl)} dengan ${rp(top.nilai)}. Rata-rata ${rp(r.nilai/(aktif||1))} per hari yang ada penjualan.`:'Belum ada penjualan di periode ini.'} Ketuk atau arahkan ke batang untuk melihat angkanya.</p>${grafik(r.h)}</div>
+ <div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card"><h2>Uang penjualan</h2>${r.nilai?duaBagian(r.byr,'Sudah dibayar',r.nilai-r.byr,'Belum dibayar'):kosong}</div><div class="card"><h2>Asal penjualan</h2>${r.nilai?duaBagian(r.kirim,'Order kiriman',r.kasir,'Kasir jual langsung'):kosong}</div><div class="card"><h2>Jenis roti</h2>${r.nilai?duaBagian(r.segar,'Roti segar',r.beku,'Roti beku'):kosong}</div></div>
+ <div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card"><h2>Produk terlaris</h2>${r.P.length?batang(r.P.slice(0,5),r.P[0][1]):kosong}</div><div class="card"><h2>Pelanggan terbesar</h2>${r.C.length?batang(r.C.slice(0,5),r.C[0][1]):kosong}</div></div>
+ <div class="card mt"><h2>Pelanggan yang belum order lagi</h2><p class="sub">Order di ${periode} hari sebelumnya, tetapi tidak di ${periode} hari terakhir.</p>${r.hilang.slice(0,6).map(c=>`<div class="lr"><span>${esc(c[0])} <span class="sub">terakhir order ${tgl(c[3])}</span></span><span>${rp(c[1])}</span></div>`).join('')||'<p class="sub mt">Tidak ada. Semua pelanggan periode sebelumnya masih order.</p>'}</div>`},
+lproduk(){const r=rekap();return (r.contoh?banner(B_LAP):'')+`<div class="sek"><h2>Penjualan per produk</h2>${pilihPeriode()}</div><div class="card scroll"><table class="stack"><thead><tr><th>Produk</th><th class="n">Pack terjual</th><th class="n">Penjualan</th><th class="n">Porsi</th><th class="n">Dibanding ${periode} hari sebelumnya</th></tr></thead><tbody>
+ ${r.P.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td class="n">${x[2].toLocaleString('id-ID')}</td><td class="n">${rp(x[1])}</td><td class="n">${r.nilai?Math.round(x[1]/r.nilai*100):0}%</td><td class="n">${bandingKecil(x[1],(r.lalu.pp[x[0]]||[0,0])[1])}</td></tr>`).join('')||'<tr><td>Belum ada penjualan di periode ini.</td></tr>'}</tbody></table></div>`},
+lpelanggan(){const r=rekap();return (r.contoh?banner(B_LAP):'')+`<div class="sek"><h2>Penjualan per pelanggan</h2>${pilihPeriode()}</div><div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Jumlah order</th><th class="n">Penjualan</th><th class="n">Porsi</th><th>Order terakhir</th><th class="n">Dibanding ${periode} hari sebelumnya</th></tr></thead><tbody>
+ ${r.C.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td class="n">${x[2]}</td><td class="n">${rp(x[1])}</td><td class="n">${r.nilai?Math.round(x[1]/r.nilai*100):0}%</td><td>${tgl(x[3])}</td><td class="n">${bandingKecil(x[1],(r.lalu.cc[x[0]]||[0,0])[1])}</td></tr>`).join('')||'<tr><td>Belum ada penjualan di periode ini.</td></tr>'}</tbody></table></div>`}});
 // ---------- tes cetak struk 58 mm (uji printer sebelum kasir dibangun) ----------
 const BRS=[['Roti contoh A',2,30000],['Roti contoh B',1,45000]];
 function strukContoh(){const tot=BRS.reduce((a,x)=>a+x[1]*x[2],0),n=v=>v.toLocaleString('id-ID');
