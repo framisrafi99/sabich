@@ -5,8 +5,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
-<meta name="theme-color" content="#2a1f16">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#2a1d2e">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: alat kerja bakery grosir; tenang, angka dulu, mudah dipakai staf di HP.
    IDEA: papan kerja dapur roti; satu aplikasi, menu sesuai peran.
@@ -135,6 +135,36 @@ p.kosong{border:1px dashed var(--line);border-radius:14px;padding:22px 16px;text
 @media(prefers-reduced-motion:reduce){#view.anim>*{animation:none}.btn{transition:none}}
 .mtop #tema2{margin-left:auto}.mtop #keluar2{margin-left:14px}
 .top{flex-wrap:nowrap}@media(max-width:560px){.top .hari{display:none}.top .ik{width:38px;height:38px;border-radius:12px}.top h1{font-size:24px}}
+/* v0.7 — arah desain: warna diambil dari isi sabich (terong, amba, tepung, peterseli), bukan krem-cokelat umum.
+   Satu hal yang menonjol: pita judul berwarna per menu dengan tab yang menyatu ke isi, dan lencana bundar seperti roti pipih.
+   Sisanya dibuat tenang: permukaan datar, garis tipis, tanpa bayangan dan tanpa gradasi. */
+:root{--bg:light-dark(#f4f3f0,#18121b);--card:light-dark(#fff,#231a27);--ink:light-dark(#231829,#f2edf4);--mute:light-dark(#6c6470,#b3a8b8);--line:light-dark(#e3e0e6,#3a2e40);
+--gold:light-dark(#8f5f06,#f0b94a);--goldbg:light-dark(#fbefd2,#33270f);--amba:#e3a51f;--side:#2a1d2e;--ok:light-dark(#2f7a43,#74c98a);--warn:light-dark(#8a6400,#e6b84a);--seri:light-dark(#b97a0c,#c4923a);
+--acc:light-dark(#a56f00,#f0b94a);--accbg:light-dark(#fbefd2,#33270f);--judul:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif}
+:root[data-m=laporan]{--acc:light-dark(#23766f,#63c7bd);--accbg:light-dark(#dff1ee,#12302d)}
+:root[data-m=buku]{--acc:light-dark(#2f7a43,#74c98a);--accbg:light-dark(#e1f1e3,#15301c)}
+:root[data-m=master]{--acc:light-dark(#6b4a86,#c3a3e0);--accbg:light-dark(#eee5f5,#2d2038)}
+:root[data-m=lain]{--acc:light-dark(#5f5a63,#b3a8b8);--accbg:light-dark(#ebe9ee,#2a242e)}
+body{background:var(--bg)}#view.anim>*{animation:none}
+h1,h2,.brand b,.mtop b,.kpi b{font-family:var(--judul);font-weight:700;letter-spacing:-.02em}h1{font-size:30px;line-height:1.05}h2{font-size:17px}.kpi b{font-size:clamp(20px,2.4vw,26px);margin-top:2px}
+.side{background:var(--side)}.brand b{color:var(--amba);font-size:22px}.brand small{color:#b3a8b8}.siapa{color:#e6dfe9}.siapa span{color:#b3a8b8}.siapa .link{color:var(--amba)}
+.nav button{color:#d9d0dd}.nav button[aria-current=page]{background:var(--amba);color:#2a1d2e}
+.btn{border-radius:10px}.btn.p{background:var(--amba);border-color:var(--amba);color:#2a1d2e}.btn.p:hover{filter:brightness(1.05)}
+.card{border-radius:12px;box-shadow:none}.kpi{box-shadow:none;border-left:3px solid var(--acc)}
+main{--pad:clamp(14px,3vw,34px);padding-top:0}
+.mtop{margin:0 calc(-1*var(--pad));padding:10px var(--pad) 0;background:var(--accbg)}.mtop b{color:var(--ink);font-size:18px}.mtop .link{color:var(--ink);font-weight:600;font-size:13px}
+.top{margin:0 calc(-1*var(--pad));padding:20px var(--pad) 14px;background:var(--accbg)}
+.top .ik{width:46px;height:46px;border-radius:50%;color:var(--acc);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 40%,transparent);
+ background:radial-gradient(circle at 22% 30%,color-mix(in srgb,var(--acc) 30%,transparent) 0 2.5px,transparent 3px),radial-gradient(circle at 76% 20%,color-mix(in srgb,var(--acc) 30%,transparent) 0 2px,transparent 2.5px),radial-gradient(circle at 82% 68%,color-mix(in srgb,var(--acc) 30%,transparent) 0 3px,transparent 3.5px),radial-gradient(circle at 28% 80%,color-mix(in srgb,var(--acc) 30%,transparent) 0 2px,transparent 2.5px),var(--card)}
+.top .hari{color:var(--ink);opacity:.7}
+#view>.tabs:not(.kecil){margin:0 calc(-1*var(--pad)) 18px;padding:0 var(--pad);background:var(--accbg);border-bottom:0;gap:2px}
+#view>.tabs:not(.kecil) button{border:0;margin:0;border-radius:10px 10px 0 0;padding:11px 16px;color:var(--ink);opacity:.72;font-weight:600}
+#view>.tabs:not(.kecil) button[aria-selected=true]{background:var(--bg);opacity:1;font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+p.kosong{background:var(--card);border-style:solid}
+.masuk{background:var(--side)}.masuk .note{color:#b3a8b8}
+dialog{border-radius:14px}#toast{border-radius:999px;padding:10px 18px}
+@media(max-width:999px){main{padding-top:0}.side{background:var(--side)}}
+@media(max-width:560px){.top{padding:10px var(--pad) 12px}.top .sub{display:none}.top .ik{width:38px;height:38px}.top h1{font-size:24px}#view>.tabs:not(.kecil) button{padding:10px 13px}}
 </style></head><body>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <div id="root"></div>
@@ -143,7 +173,7 @@ p.kosong{border:1px dashed var(--line);border-radius:14px;padding:22px 16px;text
 <div id="cetak"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.6';
+const VERSI='0.7';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -194,7 +224,7 @@ async function mulai(){if(mulaiJalan)return;mulaiJalan=true;try{
 db.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!me)setTimeout(mulai,0);if(ev==='SIGNED_OUT'){me=null;layarMasuk()}});
 
 // ---------- kerangka ----------
-const IK={order:'M6 6h15l-1.5 9h-12zM6 6L5 3H2M9 20a1 1 0 102 0 1 1 0 10-2 0M17 20a1 1 0 102 0 1 1 0 10-2 0',laporan:'M4 20V11M10 20V5M16 20v-6M21 20H3',buku:'M3 7h18v12H3zM3 11h18M7 15h4',master:'M4 6h16M4 12h16M4 18h16',setuju:'M5 12l4 4L19 6',lain:'M5 12a1 1 0 102 0 1 1 0 10-2 0M11 12a1 1 0 102 0 1 1 0 10-2 0M17 12a1 1 0 102 0 1 1 0 10-2 0'};
+const IK={order:'M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5zM9 8h6M9 12h6',laporan:'M4 20h16M7 20v-6M12 20V6M17 20v-9',buku:'M3 7h18v10H3zM12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 10v4M17.5 10v4',master:'M4 5h16v4H4zM4 10h16v4H4zM4 15h16v4H4zM10.5 7h3M10.5 12h3M10.5 17h3',lain:'M4 7h10M18 7h2M16 9a2 2 0 100-4 2 2 0 000 4zM4 12h6M14 12h6M12 14a2 2 0 100-4 2 2 0 000 4zM4 17h2M10 17h10M8 19a2 2 0 100-4 2 2 0 000 4z'};
 const kantor=()=>punya('manajemen','operasional','pengelola');
 const bisaOrder=()=>punya('operasional','pengelola');
 const lapangan=()=>!punya('operasional','pengelola')&&punya('pengirim');
@@ -313,7 +343,8 @@ laba(){const T=CONTOH.reduce((a,x)=>a+x.nilai,0),B=[['Diskon pelanggan',.02],['R
  return banner(B_BUKU)+`<div class="card" style="max-width:560px"><h2>Laba rugi 30 hari terakhir</h2><div class="lr mt"><span>Penjualan</span><span>${rp(T)}</span></div>${B.map(([n,s])=>`<div class="lr"><span>${n}</span><span>- ${rp(T*s)}</span></div>`).join('')}<div class="lr j"><span>Laba</span><span>${rp(T*(1-biaya))}</span></div></div>`},
 piutang(){const d0=new Date();d0.setHours(0,0,0,0);const U=[['Pelanggan contoh B',1450000,-3],['Pelanggan contoh D',980000,4],['Pelanggan contoh E',2250000,9]];
  return banner(B_BUKU)+`<div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Tagihan</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${U.map(([n,v,s])=>`<tr><td><b>${n}</b></td><td class="n">${rp(v)}</td><td>${tgl(new Date(+d0+s*864e5))}</td><td><span class="tag ${s<0?'r':''}">${s<0?'Lewat '+(-s)+' hari':'Belum jatuh tempo'}</span></td></tr>`).join('')}</tbody></table></div>`},
-info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.6</b><div class="sub">21 Desember 2026</div>Tampilan disegarkan: tiap menu punya warna penanda sendiri supaya mudah tahu sedang di mana, latar dan kartu lebih lembut, dan ada tombol Tema untuk memilih terang, gelap, atau otomatis.</div></div>
+info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.7</b><div class="sub">21 Desember 2026</div>Tampilan baru: warna diambil dari isi sabich (ungu terong, kuning amba, putih tepung, hijau peterseli), huruf judul baru, ikon menu baru, dan pita judul berwarna di tiap menu dengan tab yang menyatu ke isinya.</div></div>
+ <div class="todo"><span class="dot"></span><div><b>Versi 0.6</b><div class="sub">21 Desember 2026</div>Tampilan disegarkan: tiap menu punya warna penanda sendiri supaya mudah tahu sedang di mana, latar dan kartu lebih lembut, dan ada tombol Tema untuk memilih terang, gelap, atau otomatis.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.5.1</b><div class="sub">21 Desember 2026</div>Setiap pembayaran tunai mendapat nomor kwitansi. Kwitansi dikirim ke pelanggan lewat WhatsApp dari tab Setoran, hanya oleh operasional, bukan pengirim.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.5</b><div class="sub">21 Desember 2026</div>Pengirim bisa menambah pelanggan dan mengubah nama, alamat, area, dan nomor HP. Saat selesai antar, pengirim memilih: dibayar tunai, transfer, bayar sebagian (cicilan), atau belum bayar. Cicilan berikutnya dicatat lewat tombol Catat pembayaran. Transfer dicek kantor di tab Setoran. Laporan baru di Pembukuan: pelanggan yang lunas, masih cicilan, dan belum bayar.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.4</b><div class="sub">21 Desember 2026</div>Pengiriman: daftar antar hari ini dengan tombol Navigasi, urutan terdekat, dan titik lokasi pelanggan. Selesai antar wajib foto, dengan jumlah yang diterima dan uang tunai. Setoran: uang tunai dari pengirim dicocokkan, lalu order tunai otomatis lunas.</div></div>
