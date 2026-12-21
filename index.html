@@ -165,6 +165,10 @@ p.kosong{background:var(--card);border-style:solid}
 dialog{border-radius:14px}#toast{border-radius:999px;padding:10px 18px}
 @media(max-width:999px){main{padding-top:0}.side{background:var(--side)}}
 @media(max-width:560px){.top{padding:10px var(--pad) 12px}.top .sub{display:none}.top .ik{width:38px;height:38px}.top h1{font-size:24px}#view>.tabs:not(.kecil) button{padding:10px 13px}}
+.tugas{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.tugas:first-child{border-top:0}
+.tugas .tk{width:10px;height:10px;border-radius:50%;background:var(--line)}.tugas.perlu .tk{background:var(--amba)}.tugas .tn{font:700 20px/1 var(--judul);letter-spacing:-.02em;white-space:nowrap}.tugas:not(.perlu) .tn{color:var(--mute)}
+.tugas .btn{min-height:38px;padding:7px 14px}
+@media(max-width:560px){.tugas{grid-template-columns:auto minmax(0,1fr) auto}.tugas .btn{grid-column:2/-1;justify-self:start}}
 </style></head><body>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <div id="root"></div>
@@ -173,7 +177,7 @@ dialog{border-radius:14px}#toast{border-radius:999px;padding:10px 18px}
 <div id="cetak"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.7';
+const VERSI='0.8';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -219,16 +223,16 @@ async function mulai(){if(mulaiJalan)return;mulaiJalan=true;try{
  if(!bagian||!bagian.length){me=null;return layarTolak(email)}
  const s=await q(db.from('staf').select('nama').eq('user_id',session.user.id).maybeSingle());
  me={uid:session.user.id,email,bagian,nama:(s&&s.nama)||email};D={};
- tab=punya('pengirim')&&!kantor()?'antar':'order';menu='order';TABKU={};kerangka();await muat();
+ TABKU={order:punya('pengirim')&&!kantor()?'antar':'order'};tab='';menu='beranda';kerangka();await muat();
  }catch(e){layarMasuk(pesan(e))}finally{mulaiJalan=false}}
 db.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!me)setTimeout(mulai,0);if(ev==='SIGNED_OUT'){me=null;layarMasuk()}});
 
 // ---------- kerangka ----------
-const IK={order:'M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5zM9 8h6M9 12h6',laporan:'M4 20h16M7 20v-6M12 20V6M17 20v-9',buku:'M3 7h18v10H3zM12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 10v4M17.5 10v4',master:'M4 5h16v4H4zM4 10h16v4H4zM4 15h16v4H4zM10.5 7h3M10.5 12h3M10.5 17h3',lain:'M4 7h10M18 7h2M16 9a2 2 0 100-4 2 2 0 000 4zM4 12h6M14 12h6M12 14a2 2 0 100-4 2 2 0 000 4zM4 17h2M10 17h10M8 19a2 2 0 100-4 2 2 0 000 4z'};
+const IK={beranda:'M4 11l8-7 8 7M6 10v9h12v-9M10 19v-5h4v5',order:'M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5zM9 8h6M9 12h6',laporan:'M4 20h16M7 20v-6M12 20V6M17 20v-9',buku:'M3 7h18v10H3zM12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 10v4M17.5 10v4',master:'M4 5h16v4H4zM4 10h16v4H4zM4 15h16v4H4zM10.5 7h3M10.5 12h3M10.5 17h3',lain:'M4 7h10M18 7h2M16 9a2 2 0 100-4 2 2 0 000 4zM4 12h6M14 12h6M12 14a2 2 0 100-4 2 2 0 000 4zM4 17h2M10 17h10M8 19a2 2 0 100-4 2 2 0 000 4z'};
 const kantor=()=>punya('manajemen','operasional','pengelola');
 const bisaOrder=()=>punya('operasional','pengelola');
 const lapangan=()=>!punya('operasional','pengelola')&&punya('pengirim');
-const MENU=()=>[['order','Order',true],['laporan','Laporan',kantor()],['buku','Pembukuan',kantor()],['master','Master Data',true],['lain','Lainnya',true]].filter(m=>m[2]);
+const MENU=()=>[['beranda','Beranda',true],['order','Order',true],['laporan','Laporan',kantor()],['buku','Pembukuan',kantor()],['master','Master Data',true],['lain','Lainnya',true]].filter(m=>m[2]);
 const TABS={order:()=>[['order','Order kiriman',true],['antar','Pengiriman',punya('pengirim','operasional','pengelola','manajemen')],['setor','Setoran',kantor()],['kasir','Kasir',bisaOrder()],['stok','Stok beku',true]],
  laporan:()=>[['ringkas','Ringkasan',true],['lproduk','Per produk',true],['lpelanggan','Per pelanggan',true]],
  buku:()=>[['kas','Uang masuk & keluar',true],['laba','Laba rugi',true],['piutang','Pelanggan & piutang',true]],
@@ -253,6 +257,14 @@ async function muat(){try{
   if(tab==='aturan')D.aturan=await q(db.from('aturan').select('*').maybeSingle());
   if(tab==='staf')D.staf=await q(db.from('staf').select('*').order('nama'));
   if(tab==='riwayat'){D.log=await q(db.from('log_perubahan').select('*').order('id',{ascending:false}).limit(60));D.staf=D.staf||await q(db.from('staf').select('*').order('nama'))}}
+ if(menu==='beranda'){const hr=geser(0),b={},lap=punya('manajemen','operasional','pengirim','pengelola');D.produk=D.produk||await q(db.from('produk').select('*').order('nama'));
+  const a=await q(db.from('pesanan').select('status').eq('jenis','kiriman').eq('tgl_kirim',hr));b.antarBelum=a.filter(x=>x.status==='baru').length;b.antarSelesai=a.filter(x=>x.status==='terkirim').length;
+  const bs=await q(db.from('pesanan').select('id,pesanan_baris(qty)').eq('jenis','kiriman').eq('tgl_kirim',geser(1)).eq('status','baru'));b.besokOrder=bs.length;b.besokPack=bs.reduce((n,o)=>n+o.pesanan_baris.reduce((m,x)=>m+x.qty,0),0);
+  if(lap){const py=await q(db.from('pembayaran').select('cara,jumlah,dicek,kwitansi_pada').eq('batal',false).or('dicek.eq.false,kwitansi_pada.is.null'));b.tunai=py.filter(x=>x.cara==='tunai'&&!x.dicek).reduce((n,x)=>n+ +x.jumlah,0);b.transfer=py.filter(x=>x.cara==='transfer'&&!x.dicek).length;b.kwt=py.filter(x=>x.cara==='tunai'&&!x.kwitansi_pada).length}
+  const st=await q(db.from('stok_beku').select('*')),S=Object.fromEntries(st.map(x=>[x.produk_id,x.sisa]));b.stok=D.produk.filter(p=>p.jenis==='beku'&&p.aktif&&((S[p.id]||0)<0||(S[p.id]||0)<p.stok_minimum)).length;
+  if(kantor()){const pt=await q(db.from('pesanan').select('pelanggan_id,total,dibayar').eq('jenis','kiriman').eq('status','terkirim').eq('lunas',false).lt('jatuh_tempo',hr));b.telatN=new Set(pt.map(x=>x.pelanggan_id)).size;b.telatRp=pt.reduce((n,x)=>n+Math.max(0,x.total-x.dibayar),0);
+   const j=await q(db.from('pesanan').select('total').eq('status','terkirim').gte('tgl_kirim',geser(-6)));b.jual7=j.reduce((n,x)=>n+ +x.total,0)}
+  D.ber=b}
  if(menu==='order'){const S='*,pesanan_baris(produk_id,qty,harga_pack,qty_terima)';D.produk=D.produk||await q(db.from('produk').select('*').order('nama'));
   D.pelanggan=D.pelanggan||(punya('manajemen','operasional','pengirim','pengelola')?await q(db.from('pelanggan').select('*').order('nama')):[]);
   if(kantor())D.diskon=D.diskon||await q(db.from('diskon').select('*'));
@@ -343,7 +355,8 @@ laba(){const T=CONTOH.reduce((a,x)=>a+x.nilai,0),B=[['Diskon pelanggan',.02],['R
  return banner(B_BUKU)+`<div class="card" style="max-width:560px"><h2>Laba rugi 30 hari terakhir</h2><div class="lr mt"><span>Penjualan</span><span>${rp(T)}</span></div>${B.map(([n,s])=>`<div class="lr"><span>${n}</span><span>- ${rp(T*s)}</span></div>`).join('')}<div class="lr j"><span>Laba</span><span>${rp(T*(1-biaya))}</span></div></div>`},
 piutang(){const d0=new Date();d0.setHours(0,0,0,0);const U=[['Pelanggan contoh B',1450000,-3],['Pelanggan contoh D',980000,4],['Pelanggan contoh E',2250000,9]];
  return banner(B_BUKU)+`<div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Tagihan</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${U.map(([n,v,s])=>`<tr><td><b>${n}</b></td><td class="n">${rp(v)}</td><td>${tgl(new Date(+d0+s*864e5))}</td><td><span class="tag ${s<0?'r':''}">${s<0?'Lewat '+(-s)+' hari':'Belum jatuh tempo'}</span></td></tr>`).join('')}</tbody></table></div>`},
-info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.7</b><div class="sub">21 Desember 2026</div>Tampilan baru: warna diambil dari isi sabich (ungu terong, kuning amba, putih tepung, hijau peterseli), huruf judul baru, ikon menu baru, dan pita judul berwarna di tiap menu dengan tab yang menyatu ke isinya.</div></div>
+info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.8</b><div class="sub">21 Desember 2026</div>Halaman Beranda baru: daftar hal yang perlu perhatian hari ini (kiriman, tunai belum disetor, transfer, kwitansi, tagihan lewat tempo, stok, usulan), masing-masing dengan tombol Buka.</div></div>
+ <div class="todo"><span class="dot"></span><div><b>Versi 0.7</b><div class="sub">21 Desember 2026</div>Tampilan baru: warna diambil dari isi sabich (ungu terong, kuning amba, putih tepung, hijau peterseli), huruf judul baru, ikon menu baru, dan pita judul berwarna di tiap menu dengan tab yang menyatu ke isinya.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.6</b><div class="sub">21 Desember 2026</div>Tampilan disegarkan: tiap menu punya warna penanda sendiri supaya mudah tahu sedang di mana, latar dan kartu lebih lembut, dan ada tombol Tema untuk memilih terang, gelap, atau otomatis.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.5.1</b><div class="sub">21 Desember 2026</div>Setiap pembayaran tunai mendapat nomor kwitansi. Kwitansi dikirim ke pelanggan lewat WhatsApp dari tab Setoran, hanya oleh operasional, bukan pengirim.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.5</b><div class="sub">21 Desember 2026</div>Pengirim bisa menambah pelanggan dan mengubah nama, alamat, area, dan nomor HP. Saat selesai antar, pengirim memilih: dibayar tunai, transfer, bayar sebagian (cicilan), atau belum bayar. Cicilan berikutnya dicatat lewat tombol Catat pembayaran. Transfer dicek kantor di tab Setoran. Laporan baru di Pembukuan: pelanggan yang lunas, masih cicilan, dan belum bayar.</div></div>
@@ -419,6 +432,17 @@ V.piutang=()=>{const G={};(D.piu||[]).forEach(o=>{const g=G[o.pelanggan_id]=G[o.
  <div class="card scroll mt"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Order</th><th class="n">Tagihan</th><th class="n">Dibayar</th><th class="n">Sisa</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>
  ${T.map(x=>`<tr><td><b>${esc(x.nama)}</b></td><td class="n">${x.n}</td><td class="n">${rp(x.tag)}</td><td class="n">${rp(x.byr)}</td><td class="n">${rp(x.sisa)}</td><td>${x.tempo?tgl(x.tempo)+(x.tempo<hr?' <span class="merah">sudah lewat</span>':''):'-'}</td><td><span class="tag ${x.st==='lunas'?'g':x.st==='belum'?'r':''}">${{lunas:'Lunas',cicil:'Masih cicilan',belum:'Belum bayar'}[x.st]}</span></td></tr>`).join('')||'<tr><td>Belum ada order terkirim.</td></tr>'}</tbody></table></div>
  <p class="note">Dihitung dari order kiriman yang sudah terkirim. Penjualan kasir tidak masuk karena selalu lunas.</p>`};
+V.beranda=()=>{const b=D.ber;if(!b)return '<p class="sub">Memuat…</p>';const L=[],br=(perlu,judul,ket,nilai,ke)=>L.push([perlu?0:1,`<div class="tugas${perlu?' perlu':''}"><span class="tk"></span><div><b>${judul}</b><div class="sub">${ket}</div></div><span class="tn">${nilai}</span><button class="btn" data-ke="${ke}">Buka</button></div>`]);
+ br(b.antarBelum>0,'Kiriman hari ini',b.antarBelum?`${b.antarBelum} belum diantar, ${b.antarSelesai} selesai`:b.antarSelesai?`Semua ${b.antarSelesai} kiriman sudah diantar`:'Tidak ada kiriman hari ini',b.antarBelum,punya('pengirim','operasional','pengelola','manajemen')?'order|antar|'+geser(0):'order|order|'+geser(0));
+ br(false,'Order untuk besok',b.besokOrder?`${b.besokPack} pack untuk ${b.besokOrder} pelanggan`:'Belum ada order untuk besok',b.besokOrder,'order|order|'+geser(1));
+ if(b.tunai!=null)br(b.tunai>0,'Uang tunai belum disetor',b.tunai?'Sudah diterima dari pelanggan, belum sampai ke kantor':'Tidak ada tunai yang tertahan',rp(b.tunai),'order|'+(kantor()?'setor':'antar'));
+ if(kantor()){br(b.transfer>0,'Transfer perlu dicek',b.transfer?'Cocokkan dengan mutasi rekening':'Semua transfer sudah dicek',b.transfer,'order|setor');
+  br(b.kwt>0,'Kwitansi belum dikirim',b.kwt?'Pembayaran tunai yang belum dikirimi kwitansi':'Semua pembayaran tunai sudah dikirimi kwitansi',b.kwt,'order|setor');
+  br(b.telatN>0,'Tagihan lewat jatuh tempo',b.telatN?`${b.telatN} pelanggan, total ${rp(b.telatRp)}`:'Tidak ada tagihan yang lewat tempo',b.telatN,'buku|piutang');
+  br(D.tunggu>0,'Usulan menunggu persetujuan',D.tunggu?'Harga, diskon, atau kelompok pelanggan':'Tidak ada usulan yang menunggu',D.tunggu||0,'master|setuju')}
+ br(b.stok>0,'Stok roti beku perlu diisi',b.stok?'Di bawah minimum atau minus':'Semua stok beku cukup',b.stok,'order|stok');
+ if(kantor())br(false,'Penjualan 7 hari terakhir','Dari order yang sudah terkirim',rp(b.jual7),'laporan|ringkas');
+ return `<div class="card" style="max-width:760px">${L.sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join('')}</div>`};
 // ---------- tes cetak struk 58 mm (uji printer sebelum kasir dibangun) ----------
 const BRS=[['Roti contoh A',2,30000],['Roti contoh B',1,45000]];
 function strukContoh(){const tot=BRS.reduce((a,x)=>a+x[1]*x[2],0),n=v=>v.toLocaleString('id-ID');
@@ -429,6 +453,7 @@ V.cetak=()=>`<div class="grid" style="grid-template-columns:repeat(auto-fit,minm
  <div class="bar2 mt"><button class="btn p" id="c1">Cara 1: Cetak</button><button class="btn" id="c2">Cara 2: Cetak langsung</button></div><p class="sub">Catat cara mana yang berhasil dan apakah tulisannya terbaca, lalu kabari pengelola sistem.</p></div>
  <div class="card"><h2>Struk yang akan keluar</h2><div class="mt">${strukContoh()}</div></div></div>`;
 function gambar(){if(!me)return;let h='';
+ if(menu==='beranda'){const j=new Date().getHours(),sal=j<11?'Selamat pagi':j<15?'Selamat siang':j<19?'Selamat sore':'Selamat malam';h=kepala(sal+', '+esc(me.nama.split(' ')[0]),'Yang perlu perhatian hari ini')+'<div style="height:18px"></div>'+V.beranda();}
  if(TABS[menu]){const T=TAB();if(!T.some(t=>t[0]===tab))tab=T[0][0];TABKU[menu]=tab;const perlu={piutang:D.piu,antar:D.antar,setor:D.setoran,order:D.pesanan,kasir:D.struk,stok:D.stok,setuju:D.usulan,produk:D.produk,pelanggan:D.pelanggan,diskon:D.diskon,aturan:D.aturan!==undefined,staf:D.staf,riwayat:D.log},siap=!(tab in perlu)||perlu[tab];
   h=kepala(...JUDUL[menu])+`<div class="tabs">${T.map(t=>`<button data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div>`+(siap?V[tab]():'<p class="sub">Memuat…</p>');}
  const v=$('#view'),kv=menu+'/'+tab;document.documentElement.dataset.m=menu;v.innerHTML=h;$$('#view p.sub').forEach(x=>{if(/^(Belum|Tidak ada|Semua pembayaran)/.test(x.textContent))x.classList.add('kosong')});
@@ -504,6 +529,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='keluar'||t.id==='keluar2')return aksi(t,async()=>{await db.auth.signOut();me=null;layarMasuk()});
  if(d.menu){menu=d.menu;cari='';saring='semua';if(TABS[menu])tab=TABKU[menu]||TAB()[0][0];nav();gambar();muat()}
  if(d.periode){periode=+d.periode;gambar()}
+ if(d.ke){const[m,tb,tg]=d.ke.split('|');menu=m;tab=tb;TABKU[m]=tb;if(tg)tglOrder=tg;cari='';saring='semua';nav();gambar();muat();return}
  if(d.tglo){tglOrder=d.tglo;muat()}
  if(d.kwt){const x=D.kwt.find(y=>y.id===d.kwt),o=x.pesanan||{},c=C(o.pelanggan_id)||{},n=v=>Math.round(v).toLocaleString('id-ID'),ss=Math.max(0,o.total-o.dibayar),hp=String(c.hp||'').replace(/\D/g,'').replace(/^0/,'62');
   const L=['*KWITANSI*','Sabich House','No. '+x.nomor,'Tanggal: '+waktu(x.waktu),'','Sudah diterima dari: '+(c.nama||'-'),'Uang tunai sebesar: *Rp'+n(x.jumlah)+'*','Untuk pembayaran nota '+o.nomor+' (kirim '+tgl(o.tgl_kirim)+')','',ss>0?'Total nota Rp'+n(o.total)+', sudah dibayar Rp'+n(o.dibayar)+', sisa Rp'+n(ss):'Nota ini sudah LUNAS (total Rp'+n(o.total)+')','','Diterima oleh: '+namaStaf(x.oleh)];
