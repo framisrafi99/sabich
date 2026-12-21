@@ -116,6 +116,25 @@ td[data-l=""]{white-space:nowrap;text-align:right}th{padding-block:12px}
 @media print{#root,#toast,dialog{display:none!important}body{background:#fff}#cetak{display:block}#cetak .struk{border:0;border-radius:0;padding:0 0 8mm;margin:0 auto}}
 .tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:end;max-width:46%}.stop .bar2{margin:0;align-items:center}.stop .bar2 .btn{min-height:40px;padding:8px 14px}
 [hidden]{display:none!important}a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}.foto{max-width:100%;max-height:70vh;border-radius:10px;display:block;margin:auto}
+/* v0.6: tiap menu punya warna penanda sendiri, latar berlapis halus, kartu lebih lembut */
+:root{--acc:var(--gold);--accbg:var(--goldbg)}
+:root[data-m=laporan]{--acc:light-dark(#1f7a78,#5fc4bd);--accbg:light-dark(#dcefee,#12302f)}
+:root[data-m=buku]{--acc:light-dark(#3b7a3f,#7cc47f);--accbg:light-dark(#e0f0df,#17301a)}
+:root[data-m=master]{--acc:light-dark(#4a5a9a,#9aa8e6);--accbg:light-dark(#e4e7f6,#1f2440)}
+:root[data-m=lain]{--acc:light-dark(#7a6a5a,#b3a391);--accbg:light-dark(#ece6dc,#2a241d)}
+body{background:radial-gradient(900px 420px at 88% -90px,var(--accbg),transparent 70%) fixed,var(--bg);transition:background-color .2s}
+.card{border-radius:16px;box-shadow:light-dark(0 1px 2px rgba(60,40,20,.04),none),light-dark(0 6px 18px rgba(60,40,20,.05),none)}
+.side{background:linear-gradient(180deg,#35271b,#211710)}
+.top{align-items:center;justify-content:flex-start;gap:12px;margin-bottom:14px}.top .ik{width:44px;height:44px;border-radius:14px;background:var(--accbg);color:var(--acc);display:grid;place-items:center;flex:none}.top .ik svg{width:22px;height:22px}
+.top .hari{margin-left:auto;font-size:13px;color:var(--mute);text-align:right}
+.tabs button[aria-selected=true]{border-bottom-color:var(--acc)}
+.kpi{box-shadow:inset 3px 0 0 var(--acc),light-dark(0 6px 18px rgba(60,40,20,.05),none)}
+.btn{transition:transform .08s,filter .15s}.btn:active{transform:scale(.97)}.btn.p:hover{filter:brightness(1.06)}
+p.kosong{border:1px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;background:light-dark(#fffdf9,#1d1610)}
+#view.anim>*{animation:naik .2s ease both}@keyframes naik{from{opacity:0;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){#view.anim>*{animation:none}.btn{transition:none}}
+.mtop #tema2{margin-left:auto}.mtop #keluar2{margin-left:14px}
+.top{flex-wrap:nowrap}@media(max-width:560px){.top .hari{display:none}.top .ik{width:38px;height:38px;border-radius:12px}.top h1{font-size:24px}}
 </style></head><body>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <div id="root"></div>
@@ -124,7 +143,7 @@ td[data-l=""]{white-space:nowrap;text-align:right}th{padding-block:12px}
 <div id="cetak"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.5.1';
+const VERSI='0.6';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -188,10 +207,12 @@ const TABS={order:()=>[['order','Order kiriman',true],['antar','Pengiriman',puny
 const TAB=()=>(TABS[menu]?TABS[menu]():[]).filter(t=>t[2]);
 const JUDUL={order:['Order','Order kiriman, pengiriman, setoran, kasir, dan stok roti beku'],laporan:['Laporan','Penjualan per hari, per produk, dan per pelanggan'],buku:['Pembukuan','Uang masuk, uang keluar, laba rugi, dan piutang'],master:['Master Data','Produk, pelanggan, diskon, dan persetujuan perubahannya'],lain:['Lainnya','Aturan kerja, staf, riwayat perubahan, dan info pembaruan']};
 function kerangka(){$('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand"><img class="mk" src="logo.png" alt="" width="44" height="44"><span><b>Sabich</b><small>HOUSE</small></span></div>
- <nav class="nav" id="nav"></nav><div class="siapa"><b>${esc(me.nama)}</b><span>${me.bagian.map(b=>NAMA_BAGIAN[b]).join(', ')}</span><button class="link" id="keluar">Keluar</button></div></aside>
- <main><div class="mtop"><img src="logo.png" alt="" width="34" height="34" style="border-radius:50%"><b>Sabich House</b><button class="link" id="keluar2">Keluar</button></div><div id="view"></div></main></div>`;nav();}
+ <nav class="nav" id="nav"></nav><div class="siapa"><b>${esc(me.nama)}</b><span>${me.bagian.map(b=>NAMA_BAGIAN[b]).join(', ')}</span><button class="link" id="tema"></button><button class="link" id="keluar">Keluar</button></div></aside>
+ <main><div class="mtop"><img src="logo.png" alt="" width="34" height="34" style="border-radius:50%"><b>Sabich House</b><button class="link" id="tema2"></button><button class="link" id="keluar2">Keluar</button></div><div id="view"></div></main></div>`;nav();pakaiTema();}
 function nav(){$('#nav').innerHTML=MENU().map(m=>`<button data-menu="${m[0]}" ${m[0]===menu?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IK[m[0]]}"/></svg>${m[1]}${m[0]==='master'&&D.tunggu?` <i class="bdg">${D.tunggu}</i>`:''}</button>`).join('');}
-const kepala=(t,s)=>`<div class="top"><div><h1>${t}</h1><div class="sub">${s}</div></div></div>`;
+const kepala=(t,s)=>`<div class="top"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IK[menu]||''}"/></svg></span><div><h1>${t}</h1><div class="sub">${s}</div></div><div class="hari">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>`;
+const TEMA=['','light','dark'],NAMA_TEMA={'':'Tema: otomatis',light:'Tema: terang',dark:'Tema: gelap'};let tema='';try{tema=localStorage.getItem('tema')||''}catch(e){}
+const pakaiTema=()=>{if(tema)document.documentElement.dataset.theme=tema;else delete document.documentElement.dataset.theme;$$('#tema,#tema2').forEach(b=>b.textContent=NAMA_TEMA[tema])};pakaiTema();
 
 // ---------- muat data ----------
 async function muat(){try{
@@ -292,7 +313,8 @@ laba(){const T=CONTOH.reduce((a,x)=>a+x.nilai,0),B=[['Diskon pelanggan',.02],['R
  return banner(B_BUKU)+`<div class="card" style="max-width:560px"><h2>Laba rugi 30 hari terakhir</h2><div class="lr mt"><span>Penjualan</span><span>${rp(T)}</span></div>${B.map(([n,s])=>`<div class="lr"><span>${n}</span><span>- ${rp(T*s)}</span></div>`).join('')}<div class="lr j"><span>Laba</span><span>${rp(T*(1-biaya))}</span></div></div>`},
 piutang(){const d0=new Date();d0.setHours(0,0,0,0);const U=[['Pelanggan contoh B',1450000,-3],['Pelanggan contoh D',980000,4],['Pelanggan contoh E',2250000,9]];
  return banner(B_BUKU)+`<div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Tagihan</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${U.map(([n,v,s])=>`<tr><td><b>${n}</b></td><td class="n">${rp(v)}</td><td>${tgl(new Date(+d0+s*864e5))}</td><td><span class="tag ${s<0?'r':''}">${s<0?'Lewat '+(-s)+' hari':'Belum jatuh tempo'}</span></td></tr>`).join('')}</tbody></table></div>`},
-info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.5.1</b><div class="sub">21 Desember 2026</div>Setiap pembayaran tunai mendapat nomor kwitansi. Kwitansi dikirim ke pelanggan lewat WhatsApp dari tab Setoran, hanya oleh operasional, bukan pengirim.</div></div>
+info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.6</b><div class="sub">21 Desember 2026</div>Tampilan disegarkan: tiap menu punya warna penanda sendiri supaya mudah tahu sedang di mana, latar dan kartu lebih lembut, dan ada tombol Tema untuk memilih terang, gelap, atau otomatis.</div></div>
+ <div class="todo"><span class="dot"></span><div><b>Versi 0.5.1</b><div class="sub">21 Desember 2026</div>Setiap pembayaran tunai mendapat nomor kwitansi. Kwitansi dikirim ke pelanggan lewat WhatsApp dari tab Setoran, hanya oleh operasional, bukan pengirim.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.5</b><div class="sub">21 Desember 2026</div>Pengirim bisa menambah pelanggan dan mengubah nama, alamat, area, dan nomor HP. Saat selesai antar, pengirim memilih: dibayar tunai, transfer, bayar sebagian (cicilan), atau belum bayar. Cicilan berikutnya dicatat lewat tombol Catat pembayaran. Transfer dicek kantor di tab Setoran. Laporan baru di Pembukuan: pelanggan yang lunas, masih cicilan, dan belum bayar.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.4</b><div class="sub">21 Desember 2026</div>Pengiriman: daftar antar hari ini dengan tombol Navigasi, urutan terdekat, dan titik lokasi pelanggan. Selesai antar wajib foto, dengan jumlah yang diterima dan uang tunai. Setoran: uang tunai dari pengirim dicocokkan, lalu order tunai otomatis lunas.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.3</b><div class="sub">21 Desember 2026</div>Menu Order baru: order kiriman per tanggal kirim, kasir jual langsung dengan struk, dan stok roti beku. Nota bisa dikirim lewat WhatsApp lengkap dengan status bayar. Laporan memakai angka asli dari order yang sudah terkirim. Persetujuan pindah ke dalam Master Data.</div></div>
@@ -378,7 +400,8 @@ V.cetak=()=>`<div class="grid" style="grid-template-columns:repeat(auto-fit,minm
 function gambar(){if(!me)return;let h='';
  if(TABS[menu]){const T=TAB();if(!T.some(t=>t[0]===tab))tab=T[0][0];TABKU[menu]=tab;const perlu={piutang:D.piu,antar:D.antar,setor:D.setoran,order:D.pesanan,kasir:D.struk,stok:D.stok,setuju:D.usulan,produk:D.produk,pelanggan:D.pelanggan,diskon:D.diskon,aturan:D.aturan!==undefined,staf:D.staf,riwayat:D.log},siap=!(tab in perlu)||perlu[tab];
   h=kepala(...JUDUL[menu])+`<div class="tabs">${T.map(t=>`<button data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div>`+(siap?V[tab]():'<p class="sub">Memuat…</p>');}
- $('#view').innerHTML=h;}
+ const v=$('#view'),kv=menu+'/'+tab;document.documentElement.dataset.m=menu;v.innerHTML=h;$$('#view p.sub').forEach(x=>{if(/^(Belum|Tidak ada|Semua pembayaran)/.test(x.textContent))x.classList.add('kosong')});
+ if(kv!==gambar.k){gambar.k=kv;v.classList.add('anim');clearTimeout(gambar.t);gambar.t=setTimeout(()=>v.classList.remove('anim'),320)}}
 
 // ---------- form ----------
 const inp=(n,l,v='',t='text',x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v??'')}" ${t==='number'?'inputmode="numeric" min="0"':''} ${x}></label>`;
@@ -446,6 +469,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if([v.jam_batas_beku,v.jam_batas_segar].some(x=>!Number.isInteger(x)||x<0||x>23))throw new Error('Jam batas harus 0 sampai 23.');await q(db.from('aturan').update(v).eq('id',true));toast('Aturan tersimpan.');D.aturan=undefined;await muat()});});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||sibuk)return;const d=t.dataset;
  if(t.id==='g')return aksi(t,async()=>{const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:kembali()}});if(error)throw error});
+ if(t.id==='tema'||t.id==='tema2'){tema=TEMA[(TEMA.indexOf(tema)+1)%3];try{localStorage.setItem('tema',tema)}catch(e){}pakaiTema();return}
  if(t.id==='keluar'||t.id==='keluar2')return aksi(t,async()=>{await db.auth.signOut();me=null;layarMasuk()});
  if(d.menu){menu=d.menu;cari='';saring='semua';if(TABS[menu])tab=TABKU[menu]||TAB()[0][0];nav();gambar();muat()}
  if(d.periode){periode=+d.periode;gambar()}
