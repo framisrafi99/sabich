@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sabich House</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="logo.png">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#2a1d2e">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -112,8 +112,20 @@ td[data-l=""]{white-space:nowrap;text-align:right}th{padding-block:12px}
 .struk{background:#fff;color:#000;width:48mm;max-width:100%;padding:10px 8px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:6px}
 .struk .t{text-align:center}.struk .b{font-weight:700}.struk .r{display:flex;justify-content:space-between;gap:8px}.struk hr{border:0;border-top:1px dashed #000;margin:4px 0}
 #cetak{display:none}.langkah{margin:0;padding-left:20px;display:grid;gap:6px}
-@page{size:58mm auto;margin:0}
-@media print{#root,#toast,dialog{display:none!important}body{background:#fff}#cetak{display:block}#cetak .struk{border:0;border-radius:0;padding:0 0 8mm;margin:0 auto}}
+
+@media print{#root,#toast,dialog{display:none!important}body{background:#fff}#cetak{display:block}#cetak .struk{border:0;border-radius:0;padding:0 0 8mm;margin:0 auto}html,body{background:#fff!important;margin:0!important;padding:0!important;min-width:0!important}#cetak.a4{position:absolute;left:0;top:0;width:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.fk{font:10.5pt/1.45 "Plus Jakarta Sans",system-ui,sans-serif;color:#1c1420;max-width:182mm;margin:0 auto}
+.fk header{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;border-bottom:1.5pt solid #2a1d2e;padding-bottom:4mm;margin-bottom:6mm}
+.fk-id{display:flex;gap:3.5mm;align-items:center}.fk-id img{border-radius:50%}.fk-id b{display:block;font:700 15pt/1.1 "Bricolage Grotesque",sans-serif;color:#2a1d2e}.fk-id div div{font-size:9pt;color:#5a5060}
+.fk-no{text-align:right}.fk-no h1{font:700 21pt/1 "Bricolage Grotesque",sans-serif;margin:0 0 1.5mm;color:#2a1d2e}.fk-no div{font-weight:600}
+.fk-meta{display:grid;grid-template-columns:1.5fr 1fr;gap:8mm;margin-bottom:6mm}.fk-meta span{display:block;font-size:8.5pt;color:#6b6070;margin-top:2.5mm}.fk-meta span:first-child{margin-top:0}.fk-meta b{display:block}
+.fk table{width:100%;border-collapse:collapse}.fk .n{text-align:right;white-space:nowrap}
+.fk-t th{font-size:8.5pt;color:#6b6070;text-align:left;border-bottom:.75pt solid #9a909e;padding:2mm 2mm;font-weight:600}.fk-t th.n{text-align:right}.fk-t td{padding:2.4mm 2mm;border-bottom:.5pt solid #e2dde4;vertical-align:top}.fk-t td.m{color:#8f5f06;font-weight:600}
+.fk-bawah{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;margin-top:5mm}.fk-s{width:84mm!important}.fk-s td{padding:1.4mm 2mm}.fk-s tr.b td{font-weight:700}.fk-s tr.g td{border-top:.75pt solid #9a909e;padding-top:2.2mm}
+.fk-st{border:1.5pt solid #9b2c2c;color:#9b2c2c;padding:1.6mm 4.5mm;font-weight:700;border-radius:2mm;white-space:nowrap}.fk-st.ok{border-color:#2f7a43;color:#2f7a43}
+.fk-cat{font-size:9pt;color:#5a5060;margin:6mm 0 0}.fk footer{margin-top:12mm;padding-top:3mm;border-top:.5pt solid #e2dde4;font-size:8pt;color:#8a808e}
+.fk+.fk{break-before:page}
+.dft{display:grid;gap:8px;margin:4px 0 14px}.dft .ln{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.dft .ln .sub{display:block}
 .tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:end;max-width:46%}.stop .bar2{margin:0;align-items:center}.stop .bar2 .btn{min-height:40px;padding:8px 14px}
 [hidden]{display:none!important}a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}.foto{max-width:100%;max-height:70vh;border-radius:10px;display:block;margin:auto}
 /* v0.6: tiap menu punya warna penanda sendiri, latar berlapis halus, kartu lebih lembut */
@@ -176,10 +188,10 @@ dialog{border-radius:14px}#toast{border-radius:999px;padding:10px 18px}
 <div id="root"></div>
 <dialog id="dlg"><form id="frm"></form></dialog>
 <div id="toast" role="status"></div>
-<div id="cetak"></div>
+<div id="cetak"></div><style id="pg">@page{size:58mm auto;margin:0}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.10';
+const VERSI='0.11';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -367,7 +379,8 @@ laba(){const T=CONTOH.reduce((a,x)=>a+x.nilai,0),B=[['Diskon pelanggan',.02],['R
  return banner(B_BUKU)+`<div class="card" style="max-width:560px"><h2>Laba rugi 30 hari terakhir</h2><div class="lr mt"><span>Penjualan</span><span>${rp(T)}</span></div>${B.map(([n,s])=>`<div class="lr"><span>${n}</span><span>- ${rp(T*s)}</span></div>`).join('')}<div class="lr j"><span>Laba</span><span>${rp(T*(1-biaya))}</span></div></div>`},
 piutang(){const d0=new Date();d0.setHours(0,0,0,0);const U=[['Pelanggan contoh B',1450000,-3],['Pelanggan contoh D',980000,4],['Pelanggan contoh E',2250000,9]];
  return banner(B_BUKU)+`<div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Tagihan</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${U.map(([n,v,s])=>`<tr><td><b>${n}</b></td><td class="n">${rp(v)}</td><td>${tgl(new Date(+d0+s*864e5))}</td><td><span class="tag ${s<0?'r':''}">${s<0?'Lewat '+(-s)+' hari':'Belum jatuh tempo'}</span></td></tr>`).join('')}</tbody></table></div>`},
-info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.10</b><div class="sub">21 Desember 2026</div>Flour Tortilla Gluten Free dan Lavash sekarang dijual per lembar: isi jumlah lembarnya, harga dihitung per lembar. Laporan penjualan memuat riwayat dari Accurate sejak Juli 2026. Tagihan lama yang belum lunas muncul di Pembukuan, tab Pelanggan dan piutang, dengan nomor faktur lamanya.</div></div>
+info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.11</b><div class="sub">21 Desember 2026</div>Faktur resmi ukuran A4 untuk setiap order yang sudah terkirim: tombol Faktur di kartu order, lalu cetak atau simpan sebagai PDF. Di Pembukuan, tab Pelanggan dan piutang, tombol Tagihan membuka semua faktur pelanggan itu dan bisa mencetak rekap tagihan atau mengirimnya lewat WhatsApp. Ikon aplikasi di layar HP sekarang memakai logo Sabich.</div></div>
+ <div class="todo"><span class="dot"></span><div><b>Versi 0.10</b><div class="sub">21 Desember 2026</div>Flour Tortilla Gluten Free dan Lavash sekarang dijual per lembar: isi jumlah lembarnya, harga dihitung per lembar. Laporan penjualan memuat riwayat dari Accurate sejak Juli 2026. Tagihan lama yang belum lunas muncul di Pembukuan, tab Pelanggan dan piutang, dengan nomor faktur lamanya.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.9</b><div class="sub">21 Desember 2026</div>Laporan penjualan diperkaya: tiap angka dibandingkan dengan periode sebelumnya, ada uang yang sudah dan belum dibayar, asal penjualan (kiriman atau kasir), jenis roti (segar atau beku), dan daftar pelanggan yang belum order lagi.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.8</b><div class="sub">21 Desember 2026</div>Halaman Beranda baru: daftar hal yang perlu perhatian hari ini (kiriman, tunai belum disetor, transfer, kwitansi, tagihan lewat tempo, stok, usulan), ketuk barisnya untuk langsung membukanya.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.7</b><div class="sub">21 Desember 2026</div>Tampilan baru: warna diambil dari isi sabich (ungu terong, kuning amba, putih tepung, hijau peterseli), huruf judul baru, ikon menu baru, dan pita judul berwarna di tiap menu dengan tab yang menyatu ke isinya.</div></div>
@@ -399,9 +412,34 @@ const isiOrder=o=>o.pesanan_baris.map(x=>`${x.qty_terima!=null&&x.qty_terima!==x
 const tagOrder=o=>o.status==='batal'?'<span class="tag off">Batal</span>':(o.status==='terkirim'?'<span class="tag g">Terkirim</span>':'<span class="tag">Belum dikirim</span>')+tagBayar(o)+(o.mendadak?'<span class="tag r">Mendadak</span>':'');
 const kartuOrder=o=>{const c=C(o.pelanggan_id),b=bisaOrder();return `<div class="card stop"><header><div><b>${esc(c?c.nama:'Pelanggan')}</b> <span class="sub">${esc(o.nomor)}</span><div>${isiOrder(o)}</div>
  <div class="sub">${rp(o.total)}${+o.biaya_tambahan?' termasuk biaya tambahan '+rp(o.biaya_tambahan):''} · ${BAYAR_S[o.cara_bayar]}${o.jatuh_tempo&&sisa(o)>0&&o.status==='terkirim'?' · jatuh tempo '+tgl(o.jatuh_tempo):''}${+o.dibayar>0&&sisa(o)>0?' · sudah dibayar '+rp(o.dibayar)+', sisa '+rp(sisa(o)):''}${o.catatan?' · '+esc(o.catatan):''}${o.alasan_batal?' · alasan batal: '+esc(o.alasan_batal):''}</div></div><div class="tags">${tagOrder(o)}</div></header>
- ${o.status==='batal'?'':`<div class="bar2">${o.status==='baru'&&b?`<button class="btn" data-st="${o.id}|terkirim">Terkirim tanpa foto</button>`:''}${o.foto_bukti?`<button class="btn" data-foto="${o.id}">Lihat foto</button>`:''}${o.status==='terkirim'&&o.jenis==='kiriman'&&sisa(o)>0&&punya('pengirim','operasional','pengelola')?`<button class="btn" data-bayar="${o.id}">Catat pembayaran</button>`:''}${o.jenis==='kiriman'&&kantor()?`<button class="btn" data-wa="${o.id}">Nota WA</button>`:''}${o.jenis==='langsung'?`<button class="btn" data-struk="${o.id}">Cetak ulang</button>`:''}${b&&o.status==='baru'?`<button class="link" data-edit-order="${o.id}">Ubah</button>`:''}${b?`<button class="link" data-batal="${o.id}">Batalkan</button>`:''}</div>`}</div>`};
+ ${o.status==='batal'?'':`<div class="bar2">${o.status==='baru'&&b?`<button class="btn" data-st="${o.id}|terkirim">Terkirim tanpa foto</button>`:''}${o.foto_bukti?`<button class="btn" data-foto="${o.id}">Lihat foto</button>`:''}${o.status==='terkirim'&&o.jenis==='kiriman'&&sisa(o)>0&&punya('pengirim','operasional','pengelola')?`<button class="btn" data-bayar="${o.id}">Catat pembayaran</button>`:''}${o.jenis==='kiriman'&&o.status==='terkirim'&&kantor()?`<button class="btn" data-faktur="${o.id}">Faktur</button>`:''}${o.jenis==='kiriman'&&kantor()?`<button class="btn" data-wa="${o.id}">Nota WA</button>`:''}${o.jenis==='langsung'?`<button class="btn" data-struk="${o.id}">Cetak ulang</button>`:''}${b&&o.status==='baru'?`<button class="link" data-edit-order="${o.id}">Ubah</button>`:''}${b?`<button class="link" data-batal="${o.id}">Batalkan</button>`:''}</div>`}</div>`};
 function strukOrder(o,salinan){const n=v=>Math.round(v).toLocaleString('id-ID');return `<div class="struk"><div class="t b">SABICH HOUSE</div>${salinan?'<div class="t b">SALINAN</div>':''}<div class="t">${esc(o.nomor)}</div><div class="t">${waktu(o.dibuat)}</div><hr>${o.pesanan_baris.map(b=>`<div>${esc((P(b.produk_id)||{}).nama||'')}</div><div class="r"><span>${b.qty} ${sat(b.produk_id)} x ${n(b.harga_pack)}</span><span>${n(b.qty*b.harga_pack)}</span></div>`).join('')}<hr><div class="r b"><span>TOTAL</span><span>Rp${n(o.total)}</span></div><div class="r"><span>Bayar</span><span>${BAYAR_S[o.cara_bayar]}</span></div><hr><div class="t">Terima kasih</div></div>`}
-const cetak=h=>{$('#cetak').innerHTML=h;window.print()};
+const cetak=(h,a4)=>{$('#pg').textContent=a4?'@page{size:A4;margin:14mm 14mm 16mm}':'@page{size:58mm auto;margin:0}';$('#cetak').className=a4?'a4':'';$('#cetak').innerHTML=h;window.print()};
+// ---------- faktur A4 dan rekap tagihan ----------
+const ALAMAT_USAHA='Jl. Gunung Agung, Pemecutan, Denpasar Barat, Bali';
+const KOLOM_F='id,nomor,saldo_awal,jenis,status,tgl_kirim,total,dibayar,biaya_tambahan,jatuh_tempo,pelanggan_id,pesanan_baris(produk_id,qty,qty_terima,harga_pack)';
+async function lengkapiFaktur(O){const sa=O.filter(o=>o.saldo_awal).map(o=>o.nomor),R=sa.length?await q(db.from('riwayat_penjualan').select('nomor,subtotal,diskon,total').in('nomor',sa)):[],M=Object.fromEntries(R.map(r=>[r.nomor,r]));O.forEach(o=>o._rw=M[o.nomor]);return O}
+const kopFaktur=(judul,no)=>`<header><div class="fk-id"><img src="logo.png" alt="" width="58" height="58"><div><b>Sabich House</b><div>${ALAMAT_USAHA}</div></div></div><div class="fk-no"><h1>${judul}</h1><div>${esc(no)}</div></div></header>`;
+const kepadaF=c=>`<div><span>Kepada</span><b>${esc(c.nama||'-')}</b>${c.alamat?`<div>${esc(c.alamat)}</div>`:''}${c.hp?`<div>${esc(c.hp)}</div>`:''}</div>`;
+function fakturHTML(o){const c=C(o.pelanggan_id)||{},rw=o._rw,f=rw&&+rw.diskon&&+rw.total?+rw.subtotal/+rw.total:1,s=sisa(o),lunas=s<=0,hr=geser(0),
+  L=o.pesanan_baris.map(b=>{const n=+(b.qty_terima??b.qty),h=Math.round(+b.harga_pack*f);return {nama:(P(b.produk_id)||{}).nama||'Produk',n,u:sat(b.produk_id),h,t:n*h,kurang:b.qty_terima!=null&&+b.qty_terima<+b.qty?+b.qty-+b.qty_terima:0}}).filter(x=>x.n>0),
+  sub=L.reduce((a,x)=>a+x.t,0),br=(a,b,k='')=>`<tr class="${k}"><td>${a}</td><td class="n">${b}</td></tr>`,lewat=!lunas&&o.jatuh_tempo&&o.jatuh_tempo<hr;
+ return `<div class="fk">${kopFaktur('Faktur',o.nomor)}<section class="fk-meta">${kepadaF(c)}<div><span>Tanggal kirim</span><b>${tgl(o.tgl_kirim)}</b><span>Jatuh tempo</span><b>${o.jatuh_tempo&&o.jatuh_tempo>o.tgl_kirim?tgl(o.jatuh_tempo):'Dibayar saat barang diterima'}</b></div></section>
+ <table class="fk-t"><thead><tr><th>Barang</th><th class="n">Jumlah</th><th class="n">Harga</th><th class="n">Jumlah harga</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.nama)}${x.kurang?`<div class="sub">${bil(x.kurang)} ${x.u} dikembalikan saat antar</div>`:''}</td><td class="n">${bil(x.n)} ${x.u}</td><td class="n">${rp(x.h)}</td><td class="n">${rp(x.t)}</td></tr>`).join('')}</tbody></table>
+ <div class="fk-bawah"><div class="fk-st ${lunas?'ok':''}">${lunas?'Lunas':lewat?'Belum lunas, lewat jatuh tempo':'Belum lunas'}</div><table class="fk-s">${f!==1?br('Jumlah sebelum diskon',rp(sub))+br('Diskon','-'+rp(sub-(+o.total))):''}${+o.biaya_tambahan?br('Jumlah barang',rp(sub))+br('Biaya tambahan order mendadak',rp(o.biaya_tambahan)):''}${br('Total',rp(o.total),'b g')}${br('Sudah dibayar',rp(Math.min(+o.dibayar,+o.total)))}${br('Sisa tagihan',rp(s),'b')}</table></div>
+ ${o.saldo_awal?'<p class="fk-cat">Faktur ini berasal dari sistem pembukuan lama (Accurate) dengan nomor yang sama.</p>':''}<footer>Dicetak ${waktu(new Date())} dari aplikasi Sabich House.</footer></div>`}
+function rekapHTML(c,O){const U=O.filter(o=>sisa(o)>0).sort((a,b)=>a.tgl_kirim.localeCompare(b.tgl_kirim)),hr=geser(0),T=U.reduce((a,o)=>a+sisa(o),0),hari=d=>Math.round((new Date(hr)-new Date(d))/864e5);
+ return `<div class="fk">${kopFaktur('Rekap tagihan','Per '+tgl(hr))}<section class="fk-meta">${kepadaF(c)}<div><span>Jumlah faktur belum lunas</span><b>${U.length}</b><span>Total sisa tagihan</span><b>${rp(T)}</b></div></section>
+ <table class="fk-t"><thead><tr><th>Faktur</th><th>Tanggal kirim</th><th>Jatuh tempo</th><th class="n">Tagihan</th><th class="n">Dibayar</th><th class="n">Sisa</th></tr></thead><tbody>${U.map(o=>{const jt=o.jatuh_tempo||o.tgl_kirim,l=jt<hr;return `<tr><td>${esc(o.nomor)}</td><td>${tgl(o.tgl_kirim)}</td><td${l?' class="m"':''}>${tgl(jt)}${l?`<div class="sub">lewat ${hari(jt)} hari</div>`:''}</td><td class="n">${rp(o.total)}</td><td class="n">${rp(Math.min(+o.dibayar,+o.total))}</td><td class="n">${rp(sisa(o))}</td></tr>`}).join('')||'<tr><td colspan="6">Tidak ada tagihan yang belum lunas.</td></tr>'}</tbody></table>
+ <div class="fk-bawah"><div></div><table class="fk-s"><tr class="b g"><td>Total sisa tagihan</td><td class="n">${rp(T)}</td></tr></table></div>
+ <p class="fk-cat">Mohon pembayaran untuk faktur di atas. Abaikan rekap ini bila pembayaran sudah dilakukan.</p><footer>Dicetak ${waktu(new Date())} dari aplikasi Sabich House.</footer></div>`}
+function rekapWA(c,O){const U=O.filter(o=>sisa(o)>0).sort((a,b)=>a.tgl_kirim.localeCompare(b.tgl_kirim)),T=U.reduce((a,o)=>a+sisa(o),0),L=['*Sabich House*','Rekap tagihan per '+tgl(geser(0)),'Kepada: '+(c.nama||'-'),'',...U.map(o=>`${o.nomor} (${tgl(o.tgl_kirim)}): sisa ${rp(sisa(o))}`),'','*Total sisa: '+rp(T)+'*','Mohon pembayarannya. Abaikan pesan ini bila sudah dibayar. Terima kasih.'];
+ const hp=String(c.hp||'').replace(/\D/g,'').replace(/^0/,'62');window.open('https://wa.me/'+hp+'?text='+encodeURIComponent(L.join('\n')),'_blank')}
+const ordersPelanggan=async id=>lengkapiFaktur(await q(db.from('pesanan').select(KOLOM_F).eq('pelanggan_id',id).eq('jenis','kiriman').eq('status','terkirim').order('tgl_kirim',{ascending:false}).limit(500)));
+function dialogTagihan(c,O){const U=O.filter(o=>sisa(o)>0),L=O.filter(o=>sisa(o)<=0).slice(0,10),ln=o=>`<div class="ln"><span><b>${esc(o.nomor)}</b><span class="sub">${tgl(o.tgl_kirim)} · ${rp(o.total)}${sisa(o)>0?' · sisa '+rp(sisa(o)):' · lunas'}</span></span><button type="button" class="btn" data-faktur="${o.id}">Faktur</button></div>`;
+ mode=null;D.fk=O;$('#frm').innerHTML=`<h2>${esc(c.nama||'Pelanggan')}</h2><p class="sub">Faktur bisa dicetak atau disimpan sebagai PDF lewat menu cetak.</p>
+ ${U.length?`<div class="aksi" style="justify-content:flex-start;margin:0 0 12px"><button type="button" class="btn p" data-rekap="${c.id}">Cetak rekap tagihan</button>${c.hp?`<button type="button" class="btn" data-rekapwa="${c.id}">Kirim rekap lewat WA</button>`:''}</div>`:''}
+ <h3>Belum lunas (${U.length})</h3><div class="dft">${U.map(ln).join('')||'<p class="sub">Tidak ada.</p>'}</div>${L.length?`<h3>Lunas terakhir</h3><div class="dft">${L.map(ln).join('')}</div>`:''}<div class="aksi"><button type="button" class="btn" data-tutup>Tutup</button></div>`;$('#dlg').showModal()}
 function notaWA(o){const c=C(o.pelanggan_id)||{},n=v=>Math.round(v).toLocaleString('id-ID'),L=['*Sabich House*','Nota '+o.nomor,'Tanggal kirim: '+tgl(o.tgl_kirim),'Kepada: '+(c.nama||'-'),'',...o.pesanan_baris.map(b=>`${b.qty} ${sat(b.produk_id)} ${(P(b.produk_id)||{}).nama||''} @${n(b.harga_pack)} = ${n(b.qty*b.harga_pack)}`)];
  if(+o.biaya_tambahan)L.push('Biaya tambahan order mendadak = '+n(o.biaya_tambahan));L.push('','*Total: Rp'+n(o.total)+'*',sisa(o)<=0?'Status: SUDAH DIBAYAR':(+o.dibayar>0?'Status: SUDAH DIBAYAR Rp'+n(o.dibayar)+', SISA Rp'+n(sisa(o)):'Status: BELUM DIBAYAR')+(o.jatuh_tempo?' (jatuh tempo '+tgl(o.jatuh_tempo)+')':''));
  const hp=String(c.hp||'').replace(/\D/g,'').replace(/^0/,'62');window.open('https://wa.me/'+hp+'?text='+encodeURIComponent(L.join('\n')),'_blank')}
@@ -443,9 +481,9 @@ V.piutang=()=>{const G={};(D.piu||[]).forEach(o=>{const g=G[o.pelanggan_id]=G[o.
  const L=Object.values(G).map(g=>({...g,sisa:g.tag-g.byr,st:g.tag-g.byr<=0?'lunas':g.cicil?'cicil':'belum',nama:(C(g.id)||{}).nama||'Pelanggan'})).sort((a,b)=>b.sisa-a.sisa||a.nama.localeCompare(b.nama)),n=k=>L.filter(x=>x.st===k).length,T=L.filter(x=>saring==='semua'||x.st===saring),hr=geser(0),sum=k=>T.reduce((a,x)=>a+x[k],0);
  return `<div class="tabs kecil">${[['semua','Semua '+L.length],['belum','Belum bayar '+n('belum')],['cicil','Masih cicilan '+n('cicil')],['lunas','Lunas '+n('lunas')]].map(([a,b])=>`<button data-saring="${a}" aria-selected="${saring===a}">${b}</button>`).join('')}</div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${[['Tagihan',sum('tag')],['Sudah dibayar',sum('byr')],['Sisa belum dibayar',sum('sisa')]].map(([a,b])=>`<div class="card kpi"><span>${a}</span><b>${rp(b)}</b></div>`).join('')}</div>
- <div class="card scroll mt"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Order</th><th class="n">Tagihan</th><th class="n">Dibayar</th><th class="n">Sisa</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>
- ${T.map(x=>`<tr><td><b>${esc(x.nama)}</b></td><td class="n">${x.n}</td><td class="n">${rp(x.tag)}</td><td class="n">${rp(x.byr)}</td><td class="n">${rp(x.sisa)}</td><td>${x.tempo?tgl(x.tempo)+(x.tempo<hr?' <span class="merah">sudah lewat</span>':''):'-'}</td><td><span class="tag ${x.st==='lunas'?'g':x.st==='belum'?'r':''}">${{lunas:'Lunas',cicil:'Masih cicilan',belum:'Belum bayar'}[x.st]}</span></td></tr>`).join('')||'<tr><td>Belum ada order terkirim.</td></tr>'}</tbody></table></div>
- <p class="note">Dihitung dari order kiriman yang sudah terkirim. Penjualan kasir tidak masuk karena selalu lunas.</p>`};
+ <div class="card scroll mt"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Order</th><th class="n">Tagihan</th><th class="n">Dibayar</th><th class="n">Sisa</th><th>Jatuh tempo</th><th>Status</th><th></th></tr></thead><tbody>
+ ${T.map(x=>`<tr><td><b>${esc(x.nama)}</b></td><td class="n">${x.n}</td><td class="n">${rp(x.tag)}</td><td class="n">${rp(x.byr)}</td><td class="n">${rp(x.sisa)}</td><td>${x.tempo?tgl(x.tempo)+(x.tempo<hr?' <span class="merah">sudah lewat</span>':''):'-'}</td><td><span class="tag ${x.st==='lunas'?'g':x.st==='belum'?'r':''}">${{lunas:'Lunas',cicil:'Masih cicilan',belum:'Belum bayar'}[x.st]}</span></td><td class="n"><button class="btn" data-plg="${x.id}">${x.sisa>0?'Tagihan':'Faktur'}</button></td></tr>`).join('')||'<tr><td>Belum ada order terkirim.</td></tr>'}</tbody></table></div>
+ <p class="note">Dihitung dari order kiriman yang sudah terkirim. Penjualan kasir tidak masuk karena selalu lunas. Tombol Tagihan membuka faktur dan rekap tagihan pelanggan itu.</p>`};
 V.beranda=()=>{const b=D.ber;if(!b)return '<p class="sub">Memuat…</p>';const L=[],br=(perlu,judul,ket,nilai,ke)=>L.push([perlu?0:1,`<button class="tugas${perlu?' perlu':''}" data-ke="${ke}"><span class="tk"></span><span><b>${judul}</b><span class="sub" style="display:block">${ket}</span></span><span class="tn">${nilai}</span></button>`]);
  br(b.antarBelum>0,'Kiriman hari ini',b.antarBelum?`${b.antarBelum} belum diantar, ${b.antarSelesai} selesai`:b.antarSelesai?`Semua ${b.antarSelesai} kiriman sudah diantar`:'Tidak ada kiriman hari ini',b.antarBelum,punya('pengirim','operasional','pengelola','manajemen')?'order|antar|'+geser(0):'order|order|'+geser(0));
  br(false,'Order untuk besok',b.besokOrder?`${b.besokPack} pack${b.besokLembar?' dan '+b.besokLembar+' lembar':''} untuk ${b.besokOrder} pelanggan`:'Belum ada order untuk besok',b.besokOrder,'order|order|'+geser(1));
@@ -566,9 +604,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='urut')aksi(t,async()=>{posisi=await lokasi();gambar()});
  if(d.foto)aksi(t,async()=>{const o=cariOrder(d.foto),r=await db.storage.from('bukti').createSignedUrl(o.foto_bukti,300);if(r.error)throw r.error;mode=null;$('#frm').innerHTML=`<h2>Foto bukti ${esc(o.nomor)}</h2><img class="foto" src="${esc(r.data.signedUrl)}" alt="Foto barang di lokasi"><div class="aksi"><button type="button" class="btn" data-tutup>Tutup</button></div>`;$('#dlg').showModal()});
  if(d.st){const[id,a]=d.st.split('|');aksi(t,async()=>{await q(db.rpc('ubah_status_pesanan',{p_id:id,p_aksi:a}));toast(a==='lunas'?'Ditandai lunas.':'Ditandai terkirim. Stok roti beku sudah dikurangi.');await muat()})}
- if(d.wa)notaWA(cariOrder(d.wa));if(d.struk)cetak(strukOrder(cariOrder(d.struk),true));
+ if(d.wa)notaWA(cariOrder(d.wa));
+ if(d.faktur){const id=d.faktur;aksi(t,async()=>{const o=(t.closest('dialog')?(D.fk||[]).find(x=>x.id===id):null)||(await lengkapiFaktur(await q(db.from('pesanan').select(KOLOM_F).eq('id',id))))[0];if(!o)throw new Error('Order tidak ditemukan.');cetak(fakturHTML(o),true)})}
+ if(d.plg){const id=d.plg;aksi(t,async()=>{dialogTagihan(C(id)||{id},await ordersPelanggan(id))})}
+ if(d.rekap){const c=C(d.rekap)||{};cetak(rekapHTML(c,D.fk||[]),true)}
+ if(d.rekapwa)rekapWA(C(d.rekapwa)||{},D.fk||[]);if(d.struk)cetak(strukOrder(cariOrder(d.struk),true));
  if(d.editOrder)form('order',d.editOrder);if(d.batal)form('batal',d.batal);if(d.stok)form('stok',d.stok);
- if(t.id==='c1'){$('#cetak').innerHTML=strukContoh();window.print()}
+ if(t.id==='c1')cetak(strukContoh());
  if(t.id==='c2'){try{location.href='rawbt:base64,'+btoa(strukMentah())}catch(e){toast('Cara 2 tidak bisa dijalankan di perangkat ini.',true)}}
  if(d.tab){tab=d.tab;cari='';saring='semua';gambar();muat()}
  if(d.saring){saring=d.saring;gambar()}
