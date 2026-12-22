@@ -1,5 +1,5 @@
 // Fungsi server "rute" (Supabase Edge Function)
-// Rahasia: GOOGLE_ROUTES_KEY (hanya server), GOOGLE_MAPS_KEY (kunci peta, dibatasi alamat situs), RUTE_MODE (DRIVE atau TWO_WHEELER)
+// Rahasia: GOOGLE_ROUTES_KEY (hanya server), GOOGLE_MAPS_KEY (kunci peta, dibatasi alamat situs), RUTE_MODE (bawaan motor; isi DRIVE untuk mobil)
 const CORS = {
   "Access-Control-Allow-Origin": "https://framisrafi99.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
       // rute pulang-pergi: berangkat dan kembali ke titik asal
       body: JSON.stringify({
         origin: titik(b.asal), destination: titik(b.asal), intermediates: T.map(titik),
-        travelMode: Deno.env.get("RUTE_MODE") === "TWO_WHEELER" ? "TWO_WHEELER" : "DRIVE",
+        travelMode: Deno.env.get("RUTE_MODE") === "DRIVE" ? "DRIVE" : "TWO_WHEELER",
         routingPreference: lalin ? "TRAFFIC_AWARE" : "TRAFFIC_UNAWARE",
         optimizeWaypointOrder: T.length > 1, languageCode: "id",
       }),
