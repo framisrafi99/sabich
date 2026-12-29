@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabich"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Sabich House</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
@@ -191,16 +192,22 @@ dialog{border-radius:14px}#toast{border-radius:999px;padding:10px 18px}
 .kpi .dl{font-size:12.5px;margin-top:5px;line-height:1.35}.kpi .dl .up,.kpi .dl .down,td .up,td .down{font-weight:700}.kpi .dl .up,td .up{color:var(--ok)}.kpi .dl .down,td .down{color:var(--bad)}
 .seg{display:flex;gap:2px;height:14px;margin:12px 0 4px}.seg i,.seg u{border-radius:4px;min-width:3px}.seg i{background:var(--seri)}.seg u{background:color-mix(in srgb,var(--seri) 32%,var(--card))}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--seri)}.sw.b{background:color-mix(in srgb,var(--seri) 32%,var(--card))}
+.langkah{margin:0;padding-left:22px;text-align:left;display:grid;gap:8px;width:100%}
+html{-webkit-text-size-adjust:100%}button,.nav,.tabs,.top{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+@media(display-mode:standalone){html,body{overscroll-behavior-y:none}}
+@media(max-width:999px){.side{padding-bottom:calc(6px + env(safe-area-inset-bottom))}#toast,#baru{bottom:calc(84px + env(safe-area-inset-bottom))}}
+#baru{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:19;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;white-space:nowrap;font-size:14px}#baru[hidden]{display:none}#baru button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;background:var(--bg);color:var(--ink)}
 </style></head><body>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <div id="root"></div>
 <dialog id="dlg"><form id="frm"></form></dialog>
 <div id="toast" role="status"></div>
+<div id="baru" hidden><span>Ada versi baru</span><button data-perbarui>Perbarui</button></div>
 <div id="cetak"></div><style id="pg">@page{size:80mm auto;margin:0}</style>
 <script src="qr.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>{
-const VERSI='0.20';
+const VERSI='0.21';
 const SB_URL='https://fdmdekoigizictcokamr.supabase.co',SB_KEY='sb_publishable_Zeskhui6UAgiuhBbA432iw_HEqtZhlY';
 const db=window.__FAKE__||supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -225,6 +232,23 @@ const pesan=e=>{const m=(e&&e.message)||String(e);for(const k in KENDALA)if(m.in
 const q=async p=>{const{data,error}=await p;if(error)throw error;return data};
 // Satu tindakan sekali jalan: klik berulang diabaikan sampai selesai
 async function aksi(tombol,fn){if(sibuk)return;sibuk=true;if(tombol)tombol.disabled=true;try{await fn()}catch(e){toast(pesan(e),true);const fm=tombol&&tombol.closest&&tombol.closest('form'),f=(fm&&fm.querySelector('.err'))||$('dialog[open] .err')||$('#view .err');if(f)f.textContent=pesan(e)}finally{setTimeout(()=>{sibuk=false},600);if(tombol&&tombol.isConnected)tombol.disabled=false}}
+
+// ---------- pasang sebagai aplikasi HP ----------
+const terpasang=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,diHP=()=>matchMedia('(pointer:coarse)').matches,iOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(/macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let tawaran=null,layarP=false,nantiSaja=false;const aman=location.protocol==='https:'||location.hostname==='localhost',adaIsian=()=>$('#dlg').open||$$('#view input,#view textarea').some(i=>i.value!==i.defaultValue);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();tawaran=e;if(layarP)layarPasang()});
+window.addEventListener('appinstalled',()=>{tawaran=null;if(layarP)layarPasang(true)});
+if('serviceWorker' in navigator&&aman)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const perluPasang=()=>{if(nantiSaja||terpasang()||!diHP()||scanMinta||/[?#&](code|access_token|error)=/.test(location.href))return false;try{return localStorage.getItem('pasangNanti')!==iso(new Date())}catch(e){return true}};
+function layarPasang(sudah){layarP=true;const L=iOS()?['Tekan tombol <b>Bagikan</b> (kotak dengan panah ke atas).','Pilih <b>Tambahkan ke Layar Utama</b>, lalu tekan <b>Tambah</b>.']:['Tekan <b>titik tiga</b> atau menu browser.','Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.'];
+ $('#root').innerHTML=`<div class="masuk"><div class="card">${LOGO}${sudah?`<h1>Sudah terpasang</h1><p>Tutup halaman ini, lalu buka ikon <b>Sabich</b> di layar utama HP. Masuk sekali saja di sana.</p>`:`<h1>Pasang aplikasi Sabich</h1><p class="sub">Cukup sekali. Setelah itu buka dari ikon di layar utama, tanpa mengetik alamat.</p>${tawaran?'<button class="btn p" data-pasang="ya">Pasang sekarang</button>':`<ol class="langkah">${L.map(x=>`<li>${x}</li>`).join('')}<li>Buka ikon <b>Sabich</b> di layar utama, lalu masuk.</li></ol>`}<button class="link" data-pasang="nanti">Nanti saja, lanjut di browser</button>`}</div></div>`}
+// ---------- versi baru: dipasang sendiri saat aplikasi dibuka lagi ----------
+async function cekVersi(diam){if(window.__FAKE__||!aman)return;try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),v=(t.match(/const VERSI='([^']+)'/)||[])[1];if(!v||v===VERSI)return;let c='';try{c=sessionStorage.getItem('perbarui')}catch(e){}if(diam&&!adaIsian()&&c!==v){try{sessionStorage.setItem('perbarui',v)}catch(e){}location.reload();return}$('#baru').hidden=false}catch(e){}}
+let ditinggal=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){ditinggal=Date.now();return}cekVersi(Date.now()-ditinggal>60000)});setInterval(()=>{if(!document.hidden)cekVersi(false)},900000);
+// ---------- tombol kembali HP: tutup jendela, lalu ke Beranda, baru keluar ----------
+const jagaKembali=()=>{if(terpasang()&&!(history.state&&history.state.sabich))history.pushState({sabich:1},'')};
+document.addEventListener('click',jagaKembali,true);
+window.addEventListener('popstate',()=>{if(!terpasang()||!me)return;if($('#dlg').open){$('#dlg').close();mode=null;jagaKembali()}else if(menu!=='beranda'){menu='beranda';tab='';cari='';saring='semua';nav();gambar();muat();jagaKembali()}else toast('Tekan kembali sekali lagi untuk keluar.')});
 
 // ---------- masuk ----------
 const LOGO='<img src="logo.png" alt="Sabich House" width="84" height="84" style="border-radius:50%">';
@@ -254,7 +278,7 @@ async function bukaStruk(no){D.produk=D.produk||await q(db.from('produk').select
  D.scan=o;const kepalaS=`<p style="font-size:1.1em"><b>${esc((C(o.pelanggan_id)||{}).nama||'Pelanggan')}</b> <span class="sub">${esc(o.nomor)}</span><br>${isiOrder(o)}</p>`;
  if(o.status==='terkirim'){mode=null;$('#frm').innerHTML=`<h2>Struk ini sudah selesai</h2>${kepalaS}<p>${sisa(o)<=0?'Sudah dibayar '+rp(o.total):sisaT(o)>0?'Dibayar nanti, sisa '+rp(sisaT(o)):'Transfer '+rp(tunggu(o))+' menunggu dicek kantor'}. Tidak ada yang dicatat ulang.</p><div class="aksi"><button type="button" class="btn p" data-tutup>Tutup</button></div>`;if(!$('#dlg').open)$('#dlg').showModal();return}
  mode='selesaiscan';edit=o.nomor;kunci=crypto.randomUUID();$('#frm').innerHTML=`<h2>Selesai antar</h2>${kepalaS}${o.tgl_kirim!==geser(0)?`<p class="merah">Struk ini untuk kiriman ${tgl(o.tgl_kirim)}, bukan hari ini.</p>`:''}<div class="jawab" style="font-size:1.25em">${rp(sisaT(o))}</div><fieldset class="p3"><legend>Cara bayar</legend>${[['tunai','Tunai','Uangnya sudah saya terima'],['transfer','Transfer','Fotokan buktinya di bawah'],['nanti','Dibayar nanti','Belum ada uang yang masuk']].map(([k,a,b])=>`<label><input type="radio" name="cb" value="${k}" required><span><b>${a}</b><small>${b}</small></span></label>`).join('')}</fieldset>${isianBukti(true)}<label>Foto barang (boleh kosong)<input type="file" name="foto" accept="image/*" capture="environment"></label><button type="button" class="link" data-khusus="${o.id}">Ada roti ditolak, atau dibayar sebagian</button><div class="err" id="fe"></div><div class="aksi"><button type="button" class="btn" data-tutup>Batal</button><button class="btn p" id="fs">OK, selesai</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
-async function mulai(){if(mulaiJalan)return;mulaiJalan=true;try{
+async function mulai(){if(mulaiJalan)return;if(perluPasang()){mulaiJalan=false;return layarPasang()}layarP=false;mulaiJalan=true;try{
  if(!$('#root').innerHTML)$('#root').innerHTML='<div class="masuk"><p class="sub">Membuka aplikasi…</p></div>';
  const{data:{session}}=await batas(db.auth.getSession(),12000);if(!session){me=null;return layarMasuk()}
  const bagian=await batas(q(db.rpc('masuk')),12000);const email=session.user.email;
@@ -405,7 +429,7 @@ lpelanggan(){const r=rekap();return (r.contoh?banner(B_LAP):'')+`<div class="sek
  ${r.C.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td class="n">${x[2]}</td><td class="n">${rp(x[1])}</td><td class="n">${r.nilai?Math.round(x[1]/r.nilai*100):0}%</td></tr>`).join('')||'<tr><td>Belum ada penjualan di periode ini.</td></tr>'}</tbody></table></div>`},
 piutang(){const d0=new Date();d0.setHours(0,0,0,0);const U=[['Pelanggan contoh B',1450000,-3],['Pelanggan contoh D',980000,4],['Pelanggan contoh E',2250000,9]];
  return banner(B_BUKU)+`<div class="card scroll"><table class="stack"><thead><tr><th>Pelanggan</th><th class="n">Tagihan</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>${U.map(([n,v,s])=>`<tr><td><b>${n}</b></td><td class="n">${rp(v)}</td><td>${tgl(new Date(+d0+s*864e5))}</td><td><span class="tag ${s<0?'r':''}">${s<0?'Lewat '+(-s)+' hari':'Belum jatuh tempo'}</span></td></tr>`).join('')}</tbody></table></div>`},
-info(){return `<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.20</b><div class="sub">28 Desember 2026</div>Tab baru di Order: Produksi. Catat roti yang jadi, dan stok roti beku bertambah sendiri. Roti yang gagal dicatat terpisah dan tidak mengubah stok. Stok tetap berkurang sendiri saat order selesai diantar, jadi freezer tidak perlu dihitung setiap hari. Tombol Produksi di Stok beku pindah ke tab ini.</div></div><div class="todo"><span class="dot"></span><div><b>Versi 0.19</b><div class="sub">28 Desember 2026</div>Pembayaran transfer sekarang wajib disertai foto bukti. Transfer yang dicatat pengirim berstatus "menunggu dicek" dan baru lunas setelah kantor menekan "Sudah masuk rekening" di Order, tab Setoran. Kalau buktinya belum ada, pilih "Dibayar nanti", lalu tekan "Catat pembayaran" di order itu setelah pelanggan transfer. Tombol Tagihan yang kosong di HP juga sudah diperbaiki.</div></div><div class="todo"><span class="dot"></span><div><b>Versi 0.18.2</b><div class="sub">24 Desember 2026</div>Kas belanja dan Laba rugi sekarang bisa dilihat mulai September. Pilih bulannya di kiri atas. Penjualan, pelunasan, dan belanja sudah dilengkapi sampai 23 Desember.</div></div><div class="todo"><span class="dot"></span><div><b>Versi 0.18.1</b><div class="sub">23 Desember 2026</div>Tab baru di Laporan: Produksi. Jumlah produksi dihitung dari roti yang sudah terjual dan diantar, ditambah kenaikan stok beku. Terisi sendiri dari order yang selesai diantar dan hasil hitung stok.</div></div>
+info(){return `${terpasang()?'':'<div class="card"><h2>Pasang di layar utama</h2><p class="sub">Supaya bisa dibuka seperti aplikasi HP lain.</p><button class="btn p" data-pasang="buka">Pasang aplikasi</button></div>'}<div class="card"><div class="todo"><span class="dot"></span><div><b>Versi 0.21</b><div class="sub">29 Desember 2026</div>Sabich sekarang bisa dipasang di HP seperti aplikasi lain, dan terbuka penuh satu layar. Versi baru terpasang sendiri saat aplikasi dibuka lagi, jadi tidak perlu memuat ulang.</div></div><div class="todo"><span class="dot"></span><div><b>Versi 0.20</b><div class="sub">28 Desember 2026</div>Tab baru di Order: Produksi. Catat roti yang jadi, dan stok roti beku bertambah sendiri. Roti yang gagal dicatat terpisah dan tidak mengubah stok. Stok tetap berkurang sendiri saat order selesai diantar, jadi freezer tidak perlu dihitung setiap hari. Tombol Produksi di Stok beku pindah ke tab ini.</div></div><div class="todo"><span class="dot"></span><div><b>Versi 0.19</b><div class="sub">28 Desember 2026</div>Pembayaran transfer sekarang wajib disertai foto bukti. Transfer yang dicatat pengirim berstatus "menunggu dicek" dan baru lunas setelah kantor menekan "Sudah masuk rekening" di Order, tab Setoran. Kalau buktinya belum ada, pilih "Dibayar nanti", lalu tekan "Catat pembayaran" di order itu setelah pelanggan transfer. Tombol Tagihan yang kosong di HP juga sudah diperbaiki.</div></div><div class="todo"><span class="dot"></span><div><b>Versi 0.18.2</b><div class="sub">24 Desember 2026</div>Kas belanja dan Laba rugi sekarang bisa dilihat mulai September. Pilih bulannya di kiri atas. Penjualan, pelunasan, dan belanja sudah dilengkapi sampai 23 Desember.</div></div><div class="todo"><span class="dot"></span><div><b>Versi 0.18.1</b><div class="sub">23 Desember 2026</div>Tab baru di Laporan: Produksi. Jumlah produksi dihitung dari roti yang sudah terjual dan diantar, ditambah kenaikan stok beku. Terisi sendiri dari order yang selesai diantar dan hasil hitung stok.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.17.3</b><div class="sub">23 Desember 2026</div>Selesai antar cukup dengan scan struk: tekan Scan struk di Pengiriman, arahkan kamera ke kode kotak di struk, pilih Tunai, Transfer, atau Dibayar nanti, lalu tekan OK. Hasilnya langsung masuk laporan penjualan. Tab baru Laporan antar menampilkan hasil antar per hari. Logo di struk sekarang tanpa lingkaran. Kalau salah scan atau salah pilih cara bayar, kantor bisa menekan Batalkan hasil antar di Laporan antar, lalu struknya bisa discan lagi. Pelanggan yang belum punya titik di peta mendapat titiknya otomatis saat struknya discan di tempat mereka.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.16.2</b><div class="sub">23 Desember 2026</div>Di HP dan tablet Android, struk dikirim langsung ke printer lewat aplikasi RawBT, tanpa memilih ukuran kertas di jendela cetak. Struk dibuat ringkas supaya hemat kertas; nama pelanggan dan total tetap besar. Pasang RawBT dari Play Store satu kali, lalu pilih printernya di sana.</div></div>
  <div class="todo"><span class="dot"></span><div><b>Versi 0.15.3</b><div class="sub">23 Desember 2026</div>Tab baru di Order: Cetak struk. Struk kiriman dan struk kasir memuat logo, alamat, dan nomor telepon Sabich House, dengan ukuran kertas 8 cm. Kalau printermu memakai kertas 5,8 cm, ganti di bagian bawah tab Cetak struk; pilihan itu tersimpan di perangkat masing-masing. Pengirim bisa mencetak struk untuk barang yang akan dikirim hari ini atau besok, satu per satu atau semuanya sekaligus. Struk ini ikut barang dan bukan bukti bayar; kwitansi tunai tetap dikirim oleh operasional.</div></div>
@@ -748,6 +772,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='g')return aksi(t,async()=>{const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:kembali()}});if(error)throw error});
  if(t.id==='tema'||t.id==='tema2'){tema=TEMA[(TEMA.indexOf(tema)+1)%3];try{localStorage.setItem('tema',tema)}catch(e){}pakaiTema();return}
  if(t.id==='keluar'||t.id==='keluar2')return aksi(t,async()=>{await db.auth.signOut();me=null;layarMasuk()});
+ if(d.perbarui!==undefined){location.reload();return}
+ if(d.pasang==='ya'&&tawaran){const x=tawaran;x.prompt();x.userChoice.then(r=>{tawaran=null;if(r.outcome!=='accepted')layarPasang()});return}
+ if(d.pasang==='nanti'){nantiSaja=true;try{localStorage.setItem('pasangNanti',iso(new Date()))}catch(e){}layarP=false;if(me){kerangka();muat()}else mulai();return}
+ if(d.pasang==='buka'){layarPasang();return}
  if(d.menu){menu=d.menu;cari='';saring='semua';if(TABS[menu])tab=TABKU[menu]||TAB()[0][0];nav();gambar();muat()}
  if(d.periode){periode=+d.periode;gambar()}
  if(d.ke){const[m,tb,tg]=d.ke.split('|');menu=m;tab=tb;TABKU[m]=tb;if(tg)tglOrder=tg;cari='';saring='semua';nav();gambar();muat();return}
